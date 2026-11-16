@@ -94,6 +94,26 @@ export const Members: CollectionConfig = {
       },
     },
     {
+      name: "membershipStartsAt",
+      type: "date",
+      label: "Membership starts",
+      admin: {
+        position: "sidebar",
+        date: { pickerAppearance: "dayOnly", displayFormat: "dd MMM yyyy" },
+        description: "Start of the current membership period (shown in the portal).",
+      },
+    },
+    {
+      name: "membershipExpiresAt",
+      type: "date",
+      label: "Membership expires",
+      admin: {
+        position: "sidebar",
+        date: { pickerAppearance: "dayOnly", displayFormat: "dd MMM yyyy" },
+        description: "End of the current membership period. Members can renew from the portal.",
+      },
+    },
+    {
       name: "featured",
       type: "checkbox",
       defaultValue: false,

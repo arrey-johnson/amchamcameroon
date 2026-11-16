@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Platform Modules &amp; Features Catalogue — AmCham Cameroon</title>
+  <style>
+    @page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+    :root {
+      --navy: #232e7d;
+      --red: #e30613;
+      --ink: #1a1d24;
+      --muted: #4b5160;
+      --line: #d8dde8;
+      --soft: #f4f6fb;
+      --green: #1f7a4d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 10pt/1.5 "Segoe UI", Calibri, Arial, sans-serif;
+      background: #fff;
+    }
+    h1, h2, h3, h4 { color: var(--navy); line-height: 1.25; margin: 0 0 0.4em; page-break-after: avoid; }
+    h1 { font-size: 20pt; }
+    h2 {
+      font-size: 13pt;
+      border-bottom: 2px solid var(--red);
+      padding-bottom: 0.22em;
+      margin-top: 1.25em;
+    }
+    h3 { font-size: 11pt; margin-top: 0.95em; }
+    h4 { font-size: 10.2pt; margin-top: 0.75em; color: #2a3470; }
+    p { margin: 0 0 0.65em; }
+    ul, ol { margin: 0 0 0.75em; padding-left: 1.2em; }
+    li { margin-bottom: 0.2em; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.5em 0 0.9em;
+      font-size: 9pt;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.4em 0.5em;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: var(--navy); color: #fff; }
+    tr:nth-child(even) td { background: var(--soft); }
+    code, .path {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      background: #eef1f8;
+      padding: 0 0.25em;
+      border-radius: 3px;
+    }
+    .cover {
+      page-break-after: always;
+      min-height: 250mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8mm 4mm;
+    }
+    .cover-top { text-align: center; padding-top: 16mm; }
+    .cover-logo { width: 150px; height: auto; margin: 0 auto 16px; display: block; }
+    .cover-kicker {
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--navy);
+      opacity: 0.75;
+    }
+    .cover-title {
+      margin-top: 20px;
+      font-size: 24pt;
+      color: var(--navy);
+      font-weight: 800;
+    }
+    .cover-subtitle {
+      margin-top: 10px;
+      font-size: 12.5pt;
+      color: var(--muted);
+      max-width: 460px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .cover-bar {
+      height: 5px;
+      background: linear-gradient(90deg, var(--navy), var(--red));
+      margin: 26px auto 0;
+      width: 180px;
+      border-radius: 3px;
+    }
+    .cover-meta {
+      margin: 34px auto 0;
+      width: 440px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      text-align: left;
+      font-size: 10pt;
+    }
+    .cover-meta div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .cover-meta div:last-child { border-bottom: 0; }
+    .cover-meta strong { color: var(--navy); }
+    .cover-foot {
+      text-align: center;
+      color: var(--muted);
+      font-size: 9pt;
+      border-top: 3px solid var(--red);
+      padding-top: 14px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.15em 0.45em;
+      border-radius: 999px;
+      background: #e8edf8;
+      color: var(--navy);
+    }
+    .badge-live { background: #e5f6ec; color: var(--green); }
+    .badge-soon { background: #fff3e6; color: #9a5400; }
+    .mod {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 0.55em 0 0.85em;
+      page-break-inside: avoid;
+      background: #fff;
+    }
+    .mod-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+      margin-bottom: 0.35em;
+    }
+    .mod-head h3 { margin: 0; }
+    .page-foot {
+      margin-top: 1.6em;
+      padding-top: 0.55em;
+      border-top: 1px solid var(--line);
+      font-size: 8.5pt;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    @media print {
+      .cover { min-height: auto; height: 260mm; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div class="cover-top">
+      <img class="cover-logo" src="logo-trimmed.png" alt="AmCham Cameroon logo" />
+      <div class="cover-kicker">American Chamber of Commerce in Cameroon</div>
+      <h1 class="cover-title">Platform Modules &amp; Features Catalogue</h1>
+      <p class="cover-subtitle">
+        Comprehensive inventory of modules, features and functionalities currently available on the
+        AmCham Cameroon website application
+      </p>
+      <div class="cover-bar"></div>
+      <div class="cover-meta">
+        <div><span>Document type</span><strong>Features catalogue</strong></div>
+        <div><span>Version</span><strong>1.0</strong></div>
+        <div><span>Date</span><strong>16 November 2026</strong></div>
+        <div><span>Companion</span><strong>System Requirements Document (SRD)</strong></div>
+        <div><span>Status</span><strong>Current production capability</strong></div>
+      </div>
+    </div>
+    <div class="cover-foot">
+      <div><strong>AmCham Cameroon</strong> · Bonapriso, Douala, Cameroon · amchamcam.org</div>
+      <div>Public site · Member portal · Admin CMS</div>
+    </div>
+  </section>
+
+  <h2>1. Introduction</h2>
+  <p>
+    This catalogue describes every major module delivered on the AmCham Cameroon digital platform as of
+    16 November 2026. It is intended for Chamber leadership, secretariat staff, and implementation partners
+    who need a clear picture of what is live today.
+  </p>
+  <table>
+    <tr><th>Area</th><th>URL / entry</th><th>Audience</th></tr>
+    <tr><td>Public website</td><td><span class="path">/en/…</span> and <span class="path">/fr/…</span></td><td>Visitors</td></tr>
+    <tr><td>Member portal</td><td><span class="path">/en/portal/…</span></td><td>Registered members</td></tr>
+    <tr><td>Admin CMS</td><td><span class="path">/admin</span></td><td>Staff only</td></tr>
+  </table>
+
+  <h2>2. Technology stack (summary)</h2>
+  <ul>
+    <li>Next.js 15 (App Router) + React + Tailwind CSS</li>
+    <li>Payload CMS 3 (collections, auth, admin UI)</li>
+    <li>next-intl bilingual routing (English / French)</li>
+    <li>Postgres (Supabase) + Supabase Storage for media</li>
+    <li>Hostinger SMTP for transactional email (Resend optional fallback)</li>
+    <li>Hosted on Vercel; domain/DNS with Hostinger</li>
+  </ul>
+
+  <h2>3. Public website modules</h2>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>3.1 Global chrome &amp; navigation</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Sticky header with AmCham logo, main mega-menu, search entry, language toggle</li>
+      <li>Navy utility bar with email, phone, social links, and underlined <strong>Member login</strong> with login icon</li>
+      <li>Membership submenu: Why Join, Categories, Directory, Apply (Member login removed from submenu)</li>
+      <li>News ticker / headlines strip</li>
+      <li>Footer with contact, links and branding</li>
+      <li>Mobile responsive menu</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>3.2 Homepage</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Full-bleed hero banner slides (CMS-managed)</li>
+      <li>Ticker / headlines</li>
+      <li>Featured member logo wall</li>
+      <li>Latest news and upcoming events highlights</li>
+      <li>Calls-to-action toward membership and contact</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>3.3 About AmCham</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Who We Are</li>
+      <li>Our Pillars</li>
+      <li>Vision &amp; Mission</li>
+      <li>Word from the U.S. Embassy</li>
+      <li>Word from the President</li>
+      <li>Board of Directors (term-aware leadership explorer + portraits)</li>
+      <li>Executive Office (Director, Operations, Communications, etc.)</li>
+      <li>Additional About pages via CMS slug fallback where configured</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>3.4 Membership</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Why Join / benefits overview</li>
+      <li>Membership categories (Patron, Sponsor, Corporate, SME, Individual) with feature matrix</li>
+      <li>Public Members Directory — search, sector and category filters, company cards (logo, description, website)</li>
+      <li>Membership application form with confirmation email + admin notification</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>3.5 Committees</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Committees listing and detail pages</li>
+      <li>Chair, summary, focus areas, join messaging</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>3.6 Events</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Upcoming events list</li>
+      <li>Past events list</li>
+      <li>Trade mission filter</li>
+      <li>Interactive month calendar with day selection and event cards</li>
+      <li>Individual event detail pages (cover, venue, date/time, body, pricing/registration where set)</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>3.7 Pressroom &amp; media</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>News listing and article pages (categories such as news, press release, policy)</li>
+      <li>Newsletters (PDF archive)</li>
+      <li>U.S. news (curated items; feed/mode configurable in Settings)</li>
+      <li>Gallery albums page exists in the app; main-nav link may be hidden pending content readiness</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>3.8 Resources, Contact &amp; Search</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Resources &amp; external links (Embassy, trade/AGOA and related tools)</li>
+      <li>Contact page with form → secretariat email + auto-reply; settings-driven phones/emails/map</li>
+      <li>Site search across news, events and members</li>
+      <li>Sitemap and robots support for search engines</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>3.9 Forms &amp; notifications</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Contact form</li>
+      <li>Membership application form</li>
+      <li>Newsletter subscribe</li>
+      <li>Submissions stored in CMS inbox with status (New / In review / Done)</li>
+      <li>Anti-spam protections (rate limit + honeypot) on public forms</li>
+      <li>Branded HTML emails via Hostinger SMTP (From admin@ alias; notify ed@ by default)</li>
+    </ul>
+  </div>
+
+  <h2>4. Member portal modules</h2>
+  <p>
+    The portal uses its own chrome (no public header/footer) and requires an active
+    <span class="path">member-accounts</span> login linked to a Members company record.
+  </p>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>4.1 Authentication</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Login — <span class="path">/portal/login</span> (password show/hide eye toggle)</li>
+      <li>Forgot password — emailed branded reset link (1-hour token)</li>
+      <li>Reset password — new + confirm fields with eye toggles; auto sign-in on success</li>
+      <li>Logout — Payload session revoke + forced cookie expiry + hard redirect</li>
+      <li>Members never receive CMS <span class="path">/admin</span> access</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>4.2 Dashboard</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Welcome header with contact name and company</li>
+      <li>Company card (logo, category, sector, description, website)</li>
+      <li>Membership panel: status, start date, expiry date, days remaining / expired</li>
+      <li>Renew CTA (highlighted when lapsed or within 60 days of expiry)</li>
+      <li>Quick links to renew, calendar, directory, contact</li>
+      <li>Upcoming events list</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>4.3 Profile</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Update contact name and phone</li>
+      <li>Update company website and public directory description</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>4.4 Members directory (portal)</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Auth-gated directory inside portal chrome — <span class="path">/portal/directory</span></li>
+      <li>Search by name / sector / description</li>
+      <li>Filter by sector and all membership categories</li>
+      <li>Shows membership status badges for signed-in members</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>4.5 Event calendar (portal)</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Auth-gated calendar — <span class="path">/portal/calendar</span></li>
+      <li>Month grid with upcoming/past indicators</li>
+      <li>Day detail panel with event cards</li>
+      <li>Link out to full public events page</li>
+    </ul>
+  </div>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>4.6 Membership renewal &amp; payments</h3>
+      <span class="badge badge-live">Live (gateway staged)</span>
+    </div>
+    <ul>
+      <li>Renew page — <span class="path">/portal/renew</span></li>
+      <li>Shows current status, start and expiry</li>
+      <li>Payment method selection: <strong>Credit/debit card</strong> or <strong>Mobile Money (MoMo)</strong></li>
+      <li>Creates a <span class="path">membership-renewals</span> record with status <em>awaiting_payment</em></li>
+      <li>Ready for payment gateway integration (no live charge yet)</li>
+    </ul>
+  </div>
+
+  <h2>5. Admin CMS modules</h2>
+
+  <div class="mod">
+    <div class="mod-head">
+      <h3>5.1 Staff experience</h3>
+      <span class="badge badge-live">Live</span>
+    </div>
+    <ul>
+      <li>Branded admin login and dashboard (“Website desk”)</li>
+      <li>Quick actions, submissions inbox preview, browse groups</li>
+      <li>Password eye toggle on admin password fields</li>
+      <li>Theme toggle; logout with session clear</li>
+      <li>Roles: Super Admin, Editor, Contributor</li>
+    </ul>
+  </div>
+
+  <h3>5.2 Collections &amp; globals</h3>
+  <table>
+    <tr><th>Module</th><th>Slug</th><th>Staff can…</th></tr>
+    <tr><td>Submissions</td><td>submissions</td><td>Review contact / membership / subscribe messages; set status</td></tr>
+    <tr><td>Homepage banners</td><td>hero-slides</td><td>Manage homepage slides, order, active flag</td></tr>
+    <tr><td>Headlines</td><td>ticker-items</td><td>Manage ticker texts/links</td></tr>
+    <tr><td>News</td><td>news</td><td>Publish bilingual articles with covers</td></tr>
+    <tr><td>Newsletters</td><td>newsletters</td><td>Manage newsletter items</td></tr>
+    <tr><td>Gallery</td><td>gallery-albums</td><td>Manage albums/media sets</td></tr>
+    <tr><td>U.S. news</td><td>us-news</td><td>Publish U.S.-related news items</td></tr>
+    <tr><td>Events</td><td>events</td><td>Create events (dates, venue, category, cover, body)</td></tr>
+    <tr><td>Members</td><td>members</td><td>Manage companies, logos, category, sector, status, start/expiry, featured</td></tr>
+    <tr><td>Member accounts</td><td>member-accounts</td><td>Create portal logins; link to company; set Active/Invited/Disabled</td></tr>
+    <tr><td>Membership renewals</td><td>membership-renewals</td><td>View portal renewal/payment intents (card/MoMo)</td></tr>
+    <tr><td>Leadership</td><td>board-members</td><td>Board &amp; Executive Office profiles and portraits</td></tr>
+    <tr><td>Committees</td><td>committees</td><td>Working groups content</td></tr>
+    <tr><td>Pages</td><td>pages</td><td>Editable site pages / rich content</td></tr>
+    <tr><td>Media</td><td>media</td><td>Upload images/PDFs used across the site</td></tr>
+    <tr><td>Users</td><td>users</td><td>CMS staff accounts and roles</td></tr>
+    <tr><td>Settings</td><td>settings (global)</td><td>Contact details, socials, email From/admin, auto-reply copy</td></tr>
+  </table>
+
+  <h2>6. Cross-cutting features</h2>
+  <table>
+    <tr><th>Feature</th><th>Detail</th><th>Status</th></tr>
+    <tr><td>Bilingual EN/FR</td><td>Locale routing, translated UI strings, localized CMS fields</td><td><span class="badge badge-live">Live</span></td></tr>
+    <tr><td>SEO basics</td><td>Page titles/metadata, organization JSON-LD on public layout</td><td><span class="badge badge-live">Live</span></td></tr>
+    <tr><td>Media pipeline</td><td>Uploads with thumbnail/card/hero sizes; Supabase public URLs</td><td><span class="badge badge-live">Live</span></td></tr>
+    <tr><td>Email</td><td>Form notifications + auto-replies + portal password reset mail</td><td><span class="badge badge-live">Live</span></td></tr>
+    <tr><td>Auth separation</td><td>Admin users ≠ member-accounts</td><td><span class="badge badge-live">Live</span></td></tr>
+    <tr><td>Payment gateway</td><td>Card + MoMo UX + renewal records; charge provider pending</td><td><span class="badge badge-soon">Staged</span></td></tr>
+  </table>
+
+  <h2>7. Portal navigation map</h2>
+  <table>
+    <tr><th>Nav item</th><th>Route</th></tr>
+    <tr><td>Dashboard</td><td><span class="path">/portal</span></td></tr>
+    <tr><td>Profile</td><td><span class="path">/portal/profile</span></td></tr>
+    <tr><td>Renew</td><td><span class="path">/portal/renew</span></td></tr>
+    <tr><td>Members directory</td><td><span class="path">/portal/directory</span></td></tr>
+    <tr><td>Event calendar</td><td><span class="path">/portal/calendar</span></td></tr>
+    <tr><td>Contact</td><td><span class="path">/contact</span> (public page)</td></tr>
+  </table>
+
+  <h2>8. Operational notes for staff</h2>
+  <ol>
+    <li>Create/update the company under <strong>People → Members</strong> (set status, start, expiry).</li>
+    <li>Create a portal login under <strong>People → Member accounts</strong>, link the company, set status to Active, share credentials.</li>
+    <li>Renewal requests appear under <strong>Membership renewals</strong> until the payment gateway is connected.</li>
+    <li>Website form messages appear under <strong>Submissions</strong> / dashboard Inbox.</li>
+  </ol>
+
+  <h2>9. Staged / upcoming capabilities</h2>
+  <ul>
+    <li>Live payment provider checkout for card and MoMo with automatic membership date extension on success</li>
+    <li>Automated expiry reminder emails</li>
+    <li>Optional richer member profile detail pages</li>
+  </ul>
+
+  <div class="page-foot">
+    <span>AmCham Cameroon · Platform Modules &amp; Features Catalogue v1.0</span>
+    <span>16 November 2026</span>
+  </div>
+</body>
+</html>

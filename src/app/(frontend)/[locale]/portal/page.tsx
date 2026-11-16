@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { Link, redirect } from "@/i18n/navigation";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { getPortalSession } from "@/lib/memberAuth";
-import { getUpcomingEvents } from "@/lib/queries";
-import { formatDate, mediaUrl } from "@/lib/utils";
-import { routing } from "@/i18n/routing";
 import type { AppLocale } from "@/lib/payload";
+import { portalShellLabels } from "@/lib/portalUi";
+import { getUpcomingEvents } from "@/lib/queries";
+import { routing } from "@/i18n/routing";
+import { formatDate, mediaUrl } from "@/lib/utils";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -23,25 +24,25 @@ export default async function PortalDashboardPage({ params }: Props) {
   }
 
   const t = await getTranslations({ locale, namespace: "portal" });
+  const tm = await getTranslations({ locale, namespace: "membership" });
   const events = await getUpcomingEvents(locale as AppLocale, 4);
   const { account, member } = session;
   const logo = member ? mediaUrl(member.logo, "thumbnail") : null;
+  const status = member?.membershipStatus;
+  const expiresAt = member?.membershipExpiresAt ? new Date(member.membershipExpiresAt) : null;
+  const daysLeft =
+    expiresAt && !Number.isNaN(expiresAt.getTime())
+      ? Math.ceil((expiresAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+      : null;
+  const renewSoon =
+    status === "lapsed" || (typeof daysLeft === "number" && daysLeft <= 60);
 
   return (
     <PortalShell
       locale={locale}
       name={account.name || account.email}
       company={member?.name}
-      labels={{
-        badge: t("portalBadge"),
-        dashboard: t("navDashboard"),
-        profile: t("navProfile"),
-        events: t("navEvents"),
-        directory: t("navDirectory"),
-        contact: t("navContact"),
-        logout: t("logout"),
-        liveSite: t("liveSite"),
-      }}
+      labels={portalShellLabels(t)}
     >
       <div className="mb-8">
         <h1 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
@@ -72,9 +73,17 @@ export default async function PortalDashboardPage({ params }: Props) {
                     {member.category}
                   </span>
                 )}
-                {member?.membershipStatus && (
-                  <span className="rounded-full bg-green/10 px-2.5 py-1 capitalize text-green">
-                    {member.membershipStatus}
+                {status && (
+                  <span
+                    className={`rounded-full px-2.5 py-1 ${
+                      status === "active"
+                        ? "bg-green/10 text-green"
+                        : status === "pending"
+                          ? "bg-gold/15 text-navy"
+                          : "bg-ink/5 text-ink-soft"
+                    }`}
+                  >
+                    {tm(`status.${status}`)}
                   </span>
                 )}
                 {member?.sector && (
@@ -112,33 +121,80 @@ export default async function PortalDashboardPage({ params }: Props) {
 
         <section className="rounded-2xl border border-ink/10 bg-white p-6 shadow-sm">
           <h2 className="text-sm font-bold uppercase tracking-[0.08em] text-navy/55">
-            {t("quickLinks")}
+            {t("membershipSection")}
           </h2>
-          <ul className="mt-4 space-y-2">
-            {[
-              { href: "/events", label: t("linkEvents") },
-              { href: "/news", label: t("linkNews") },
-              { href: "/membership/directory", label: t("linkDirectory") },
-              { href: "/contact", label: t("linkContact") },
-            ].map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface-alt hover:text-navy"
-                >
-                  <span>{item.label}</span>
-                  <span aria-hidden>→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <dl className="mt-4 space-y-3 text-sm">
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-ink-soft">{t("membershipStatusLabel")}</dt>
+              <dd className="font-semibold text-ink">
+                {status ? tm(`status.${status}`) : "—"}
+              </dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-ink-soft">{t("membershipStarts")}</dt>
+              <dd className="font-semibold text-ink">
+                {member?.membershipStartsAt
+                  ? formatDate(member.membershipStartsAt, locale)
+                  : t("membershipDateUnknown")}
+              </dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-ink-soft">{t("membershipExpires")}</dt>
+              <dd className="font-semibold text-ink">
+                {member?.membershipExpiresAt
+                  ? formatDate(member.membershipExpiresAt, locale)
+                  : t("membershipDateUnknown")}
+              </dd>
+            </div>
+            {typeof daysLeft === "number" && (
+              <p className="text-xs text-ink-soft">
+                {daysLeft < 0
+                  ? t("membershipExpiredAgo", { days: Math.abs(daysLeft) })
+                  : t("membershipDaysLeft", { days: daysLeft })}
+              </p>
+            )}
+          </dl>
+          <Link
+            href="/portal/renew"
+            className={`mt-5 inline-flex rounded-md px-4 py-2.5 text-sm font-bold transition ${
+              renewSoon
+                ? "bg-red text-white hover:bg-red-dark"
+                : "border border-ink/15 text-ink hover:border-navy/30 hover:text-navy"
+            }`}
+          >
+            {t("renewCta")}
+          </Link>
         </section>
       </div>
+
+      <section className="mt-6 rounded-2xl border border-ink/10 bg-white p-6 shadow-sm">
+        <h2 className="text-sm font-bold uppercase tracking-[0.08em] text-navy/55">
+          {t("quickLinks")}
+        </h2>
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+          {[
+            { href: "/portal/renew", label: t("linkRenew") },
+            { href: "/portal/calendar", label: t("linkEvents") },
+            { href: "/portal/directory", label: t("linkDirectory") },
+            { href: "/contact", label: t("linkContact") },
+          ].map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface-alt hover:text-navy"
+              >
+                <span>{item.label}</span>
+                <span aria-hidden>→</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="mt-8 rounded-2xl border border-ink/10 bg-white p-6 shadow-sm">
         <div className="mb-4 flex items-end justify-between gap-3">
           <h2 className="text-lg font-bold text-navy">{t("upcomingEvents")}</h2>
-          <Link href="/events" className="text-sm font-semibold text-navy hover:text-red">
+          <Link href="/portal/calendar" className="text-sm font-semibold text-navy hover:text-red">
             {t("viewAllEvents")}
           </Link>
         </div>

@@ -58,8 +58,20 @@ export async function Header({ settings }: { settings: Setting }) {
           <div className="flex items-center gap-3">
             <Link
               href="/portal/login"
-              className="hidden font-semibold text-white/90 transition hover:text-white sm:inline"
+              className="hidden items-center gap-1.5 font-semibold text-white underline decoration-white/55 underline-offset-[3px] transition hover:text-white hover:decoration-white sm:inline-flex"
             >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                className="h-3.5 w-3.5 shrink-0"
+                aria-hidden
+              >
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M10 17l5-5-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M15 12H3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
               {tNav("memberLogin")}
             </Link>
             <div className="hidden items-center gap-2.5 md:flex">

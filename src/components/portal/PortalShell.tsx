@@ -11,6 +11,7 @@ type Props = {
     badge: string;
     dashboard: string;
     profile: string;
+    renew: string;
     events: string;
     directory: string;
     contact: string;
@@ -53,8 +54,9 @@ export function PortalShell({ locale, name, company, children, labels }: Props) 
             {[
               { href: "/portal", label: labels.dashboard },
               { href: "/portal/profile", label: labels.profile },
-              { href: "/events", label: labels.events },
-              { href: "/membership/directory", label: labels.directory },
+              { href: "/portal/renew", label: labels.renew },
+              { href: "/portal/directory", label: labels.directory },
+              { href: "/portal/calendar", label: labels.events },
               { href: "/contact", label: labels.contact },
             ].map((item) => (
               <Link

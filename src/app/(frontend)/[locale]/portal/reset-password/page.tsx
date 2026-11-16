@@ -61,6 +61,8 @@ export default async function PortalResetPasswordPage({ params, searchParams }: 
                 submit: t("resetSubmit"),
                 submitting: t("resetSubmitting"),
                 hint: t("passwordHint"),
+                showPassword: t("showPassword"),
+                hidePassword: t("hidePassword"),
                 errorShort: t("resetErrorShort"),
                 errorMismatch: t("resetErrorMismatch"),
                 errorToken: t("resetErrorToken"),

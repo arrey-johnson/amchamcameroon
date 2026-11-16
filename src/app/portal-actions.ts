@@ -167,6 +167,50 @@ export async function memberForgotPassword(
   return { status: "success" };
 }
 
+/**
+ * Records a membership renewal intent with the chosen payment method.
+ * The actual card / MoMo charge will be handled by the payment gateway later;
+ * for now we persist awaiting_payment so staff can see the request.
+ */
+export async function requestMembershipRenewal(
+  _prev: PortalAuthState,
+  form: FormData,
+): Promise<PortalAuthState> {
+  const session = await getPortalSession();
+  if (!session?.member) return { status: "error", message: "auth" };
+
+  const paymentMethod = String(form.get("paymentMethod") || "").trim();
+  if (paymentMethod !== "card" && paymentMethod !== "momo") {
+    return { status: "error", message: "method" };
+  }
+
+  const periodYears = Math.min(
+    5,
+    Math.max(1, Number(form.get("periodYears") || 1) || 1),
+  );
+
+  try {
+    const payload = await getPayloadClient();
+    await payload.create({
+      collection: "membership-renewals",
+      data: {
+        member: session.member.id,
+        memberAccount: session.account.id as number,
+        paymentMethod,
+        status: "awaiting_payment",
+        periodYears,
+        currency: "XAF",
+        notes: `Portal renewal request via ${paymentMethod} (${periodYears} year). Gateway not connected yet.`,
+      },
+      overrideAccess: true,
+    });
+    return { status: "success" };
+  } catch (err) {
+    console.error("[portal] renewal request failed:", err);
+    return { status: "error", message: "failed" };
+  }
+}
+
 export async function memberResetPassword(
   _prev: PortalAuthState,
   form: FormData,

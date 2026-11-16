@@ -40,6 +40,8 @@ export default async function PortalLoginPage({ params }: Props) {
             submit: t("signIn"),
             submitting: t("signingIn"),
             forgotPassword: t("forgotPassword"),
+            showPassword: t("showPassword"),
+            hidePassword: t("hidePassword"),
             errorMissing: t("errorMissing"),
             errorFailed: t("errorFailed"),
             errorDisabled: t("errorDisabled"),

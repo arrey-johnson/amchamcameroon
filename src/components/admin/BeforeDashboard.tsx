@@ -149,6 +149,7 @@ export default async function BeforeDashboard() {
         { label: "Events", count: events, href: "/admin/collections/events" },
         { label: "Members", count: members, href: "/admin/collections/members" },
         { label: "Member accounts", href: "/admin/collections/member-accounts" },
+        { label: "Membership renewals", href: "/admin/collections/membership-renewals" },
         { label: "Leadership", count: board, href: "/admin/collections/board-members" },
         { label: "Committees", count: committees, href: "/admin/collections/committees" },
       ],

@@ -5,6 +5,7 @@ import { redirect } from "@/i18n/navigation";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { ProfileForm } from "@/components/portal/ProfileForm";
 import { getPortalSession } from "@/lib/memberAuth";
+import { portalShellLabels } from "@/lib/portalUi";
 import { routing } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -28,16 +29,7 @@ export default async function PortalProfilePage({ params }: Props) {
       locale={locale}
       name={account.name || account.email}
       company={member?.name}
-      labels={{
-        badge: t("portalBadge"),
-        dashboard: t("navDashboard"),
-        profile: t("navProfile"),
-        events: t("navEvents"),
-        directory: t("navDirectory"),
-        contact: t("navContact"),
-        logout: t("logout"),
-        liveSite: t("liveSite"),
-      }}
+      labels={portalShellLabels(t)}
     >
       <div className="mb-8 max-w-2xl">
         <h1 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">

@@ -3,6 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { memberResetPassword, type PortalAuthState } from "@/app/portal-actions";
+import { PasswordField } from "@/components/ui/PasswordField";
 
 const initial: PortalAuthState = { status: "idle" };
 
@@ -14,6 +15,8 @@ type Props = {
     submit: string;
     submitting: string;
     hint: string;
+    showPassword: string;
+    hidePassword: string;
     errorShort: string;
     errorMismatch: string;
     errorToken: string;
@@ -46,29 +49,25 @@ export function ResetPasswordForm({ token, labels }: Props) {
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="token" value={token} />
-      <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-ink">{labels.password}</span>
-        <input
-          type="password"
-          name="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          className="w-full rounded-md border border-ink/15 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-navy"
-        />
-        <span className="mt-1.5 block text-xs text-ink-soft">{labels.hint}</span>
-      </label>
-      <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-ink">{labels.confirm}</span>
-        <input
-          type="password"
-          name="confirm"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          className="w-full rounded-md border border-ink/15 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-navy"
-        />
-      </label>
+      <PasswordField
+        name="password"
+        label={labels.password}
+        required
+        minLength={8}
+        autoComplete="new-password"
+        hint={labels.hint}
+        showLabel={labels.showPassword}
+        hideLabel={labels.hidePassword}
+      />
+      <PasswordField
+        name="confirm"
+        label={labels.confirm}
+        required
+        minLength={8}
+        autoComplete="new-password"
+        showLabel={labels.showPassword}
+        hideLabel={labels.hidePassword}
+      />
 
       {state.status === "error" && errorText && (
         <p className="rounded-md bg-red/5 px-3 py-2 text-sm font-medium text-red" role="alert">

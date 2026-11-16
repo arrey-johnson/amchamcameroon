@@ -13,9 +13,19 @@ export type MemberData = {
   category: string;
   website?: string | null;
   description?: string | null;
+  membershipStatus?: string | null;
 };
 
-export function DirectoryExplorer({ members }: { members: MemberData[] }) {
+const CATEGORY_ORDER = ["patron", "sponsor", "corporate", "sme", "individual"] as const;
+
+export function DirectoryExplorer({
+  members,
+  showStatus = false,
+}: {
+  members: MemberData[];
+  /** When true, show Active / Pending / Lapsed on each card (portal directory). */
+  showStatus?: boolean;
+}) {
   const t = useTranslations("membership");
   const tCommon = useTranslations("common");
   const [query, setQuery] = useState("");
@@ -26,6 +36,11 @@ export function DirectoryExplorer({ members }: { members: MemberData[] }) {
     () => Array.from(new Set(members.map((m) => m.sector).filter(Boolean))).sort() as string[],
     [members],
   );
+
+  const categories = useMemo(() => {
+    const present = new Set(members.map((m) => m.category));
+    return CATEGORY_ORDER.filter((c) => present.has(c));
+  }, [members]);
 
   const filtered = members.filter((m) => {
     if (sector !== "all" && m.sector !== sector) return false;
@@ -68,7 +83,7 @@ export function DirectoryExplorer({ members }: { members: MemberData[] }) {
           <span className="sr-only">{t("filterCategory")}</span>
           <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${selectCls} w-full`}>
             <option value="all">{t("filterCategory")} — {tCommon("all")}</option>
-            {(["patron", "sponsor"] as const).map((c) => (
+            {categories.map((c) => (
               <option key={c} value={c}>{t(`cats.${c}.name`)}</option>
             ))}
           </select>
@@ -102,9 +117,24 @@ export function DirectoryExplorer({ members }: { members: MemberData[] }) {
                     </div>
                   )}
                 </div>
-                <span className="rounded-full bg-navy/5 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide text-navy">
-                  {t(`cats.${m.category}.name`)}
-                </span>
+                <div className="flex flex-col items-end gap-1">
+                  <span className="rounded-full bg-navy/5 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide text-navy">
+                    {t(`cats.${m.category}.name`)}
+                  </span>
+                  {showStatus && m.membershipStatus && (
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide ${
+                        m.membershipStatus === "active"
+                          ? "bg-green/10 text-green"
+                          : m.membershipStatus === "pending"
+                            ? "bg-gold/15 text-navy"
+                            : "bg-ink/5 text-ink-soft"
+                      }`}
+                    >
+                      {t(`status.${m.membershipStatus}`)}
+                    </span>
+                  )}
+                </div>
               </div>
               <h3 className="text-base font-bold text-ink">{m.name}</h3>
               {m.sector && <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-red">{m.sector}</p>}

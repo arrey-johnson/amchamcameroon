@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>System Requirements Document — AmCham Cameroon Website</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+    :root {
+      --navy: #232e7d;
+      --red: #e30613;
+      --ink: #1a1d24;
+      --muted: #4b5160;
+      --line: #d8dde8;
+      --soft: #f4f6fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 10.5pt/1.55 "Segoe UI", Calibri, Arial, sans-serif;
+      background: #fff;
+    }
+    h1, h2, h3, h4 { color: var(--navy); line-height: 1.25; margin: 0 0 0.45em; }
+    h1 { font-size: 20pt; }
+    h2 {
+      font-size: 13.5pt;
+      border-bottom: 2px solid var(--red);
+      padding-bottom: 0.25em;
+      margin-top: 1.4em;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 11.5pt; margin-top: 1em; page-break-after: avoid; }
+    p { margin: 0 0 0.7em; }
+    ul, ol { margin: 0 0 0.8em; padding-left: 1.25em; }
+    li { margin-bottom: 0.25em; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.6em 0 1em;
+      font-size: 9.5pt;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.45em 0.55em;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: var(--navy); color: #fff; font-weight: 700; }
+    tr:nth-child(even) td { background: var(--soft); }
+    .muted { color: var(--muted); }
+    .cover {
+      page-break-after: always;
+      min-height: 250mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8mm 4mm;
+    }
+    .cover-top { text-align: center; padding-top: 18mm; }
+    .cover-logo {
+      width: 150px;
+      height: auto;
+      margin: 0 auto 18px;
+      display: block;
+    }
+    .cover-kicker {
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--navy);
+      opacity: 0.75;
+    }
+    .cover-title {
+      margin-top: 22px;
+      font-size: 26pt;
+      color: var(--navy);
+      font-weight: 800;
+    }
+    .cover-subtitle {
+      margin-top: 10px;
+      font-size: 13pt;
+      color: var(--muted);
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .cover-bar {
+      height: 5px;
+      background: linear-gradient(90deg, var(--navy), var(--red));
+      margin: 28px auto 0;
+      width: 180px;
+      border-radius: 3px;
+    }
+    .cover-meta {
+      margin: 36px auto 0;
+      width: 420px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      text-align: left;
+      font-size: 10pt;
+    }
+    .cover-meta div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .cover-meta div:last-child { border-bottom: 0; }
+    .cover-meta strong { color: var(--navy); }
+    .cover-foot {
+      text-align: center;
+      color: var(--muted);
+      font-size: 9pt;
+      border-top: 3px solid var(--red);
+      padding-top: 14px;
+    }
+    .toc a { color: var(--navy); text-decoration: none; }
+    .toc li { margin-bottom: 0.35em; }
+    .note {
+      background: var(--soft);
+      border-left: 4px solid var(--navy);
+      padding: 10px 12px;
+      margin: 0.8em 0 1em;
+      font-size: 9.5pt;
+    }
+    .page-foot {
+      margin-top: 2em;
+      padding-top: 0.6em;
+      border-top: 1px solid var(--line);
+      font-size: 8.5pt;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    @media print {
+      .cover { min-height: auto; height: 260mm; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div class="cover-top">
+      <img class="cover-logo" src="logo-trimmed.png" alt="AmCham Cameroon logo" />
+      <div class="cover-kicker">American Chamber of Commerce in Cameroon</div>
+      <h1 class="cover-title">System Requirements Document</h1>
+      <p class="cover-subtitle">Website Application — Public Site, Member Portal &amp; Content Management System</p>
+      <div class="cover-bar"></div>
+      <div class="cover-meta">
+        <div><span>Document type</span><strong>SRD / SRS</strong></div>
+        <div><span>Version</span><strong>1.0</strong></div>
+        <div><span>Date</span><strong>16 November 2026</strong></div>
+        <div><span>Status</span><strong>Issued for review</strong></div>
+        <div><span>Platform</span><strong>amchamcam.org</strong></div>
+      </div>
+    </div>
+    <div class="cover-foot">
+      <div><strong>AmCham Cameroon</strong> · Bonapriso, Douala, Cameroon</div>
+      <div>Confidential — for AmCham leadership and implementation partners</div>
+    </div>
+  </section>
+
+  <h2>1. Document control</h2>
+  <table>
+    <tr><th>Field</th><th>Detail</th></tr>
+    <tr><td>Title</td><td>System Requirements Document — AmCham Cameroon Website Application</td></tr>
+    <tr><td>Version</td><td>1.0</td></tr>
+    <tr><td>Date</td><td>16 November 2026</td></tr>
+    <tr><td>Prepared for</td><td>American Chamber of Commerce in Cameroon (AmCham Cameroon)</td></tr>
+    <tr><td>Scope</td><td>Public website, bilingual content, member portal, admin CMS, email, media storage, renewal payment scaffolding</td></tr>
+    <tr><td>Related document</td><td>Platform Modules &amp; Features Catalogue (companion PDF)</td></tr>
+  </table>
+
+  <h2>2. Purpose</h2>
+  <p>
+    This System Requirements Document (SRD) defines the functional and non-functional requirements
+    implemented for the AmCham Cameroon website application. It describes what the system must do
+    for public visitors, registered members, and AmCham staff who manage content.
+  </p>
+  <p class="muted">
+    The companion <em>Platform Modules &amp; Features Catalogue</em> details every module currently live
+    on the platform.
+  </p>
+
+  <h2>3. System overview</h2>
+  <p>
+    The application is a modern bilingual (English / French) digital presence for AmCham Cameroon.
+    It combines a public marketing and information website, a secure member portal, and a
+    staff-facing content management system (Payload CMS) deployed on Vercel with Postgres media
+    storage on Supabase and transactional email via Hostinger SMTP.
+  </p>
+  <table>
+    <tr><th>Layer</th><th>Role</th></tr>
+    <tr><td>Public website</td><td>Inform visitors, promote membership/events, publish news, accept contact and membership applications</td></tr>
+    <tr><td>Member portal</td><td>Authenticated member desk for profile, directory, event calendar, membership status and renewal</td></tr>
+    <tr><td>Admin CMS</td><td>Non-technical staff manage content, members, events, media and submissions without developer tools</td></tr>
+    <tr><td>Integrations</td><td>SMTP email, cloud media storage, i18n, payment-gateway-ready renewal records</td></tr>
+  </table>
+
+  <h2>4. Stakeholders &amp; users</h2>
+  <table>
+    <tr><th>User group</th><th>Goals</th></tr>
+    <tr><td>Public visitors</td><td>Learn about AmCham, browse members/events/news, contact the Chamber, apply for membership</td></tr>
+    <tr><td>Registered members</td><td>Sign in securely, manage profile, view directory &amp; calendar, see membership dates, request renewal/payment</td></tr>
+    <tr><td>Secretariat / Editors</td><td>Publish content, manage members &amp; leadership, process inbox submissions and renewals</td></tr>
+    <tr><td>Super administrators</td><td>Manage CMS users/roles, settings, and system configuration</td></tr>
+  </table>
+
+  <h2>5. Functional requirements</h2>
+
+  <h3>5.1 Public website</h3>
+  <ol>
+    <li><strong>FR-PUB-01 Bilingual site.</strong> All primary public pages shall be available in English and French with a language toggle.</li>
+    <li><strong>FR-PUB-02 Homepage.</strong> The homepage shall present branded hero banners, headlines/ticker, featured member logos, news and upcoming events.</li>
+    <li><strong>FR-PUB-03 About.</strong> Visitors shall access Who We Are, pillars, leadership (Board / Executive Office), and related about content.</li>
+    <li><strong>FR-PUB-04 Membership.</strong> Visitors shall view benefits, categories, public members directory, and submit a membership application.</li>
+    <li><strong>FR-PUB-05 Events.</strong> Visitors shall browse upcoming and past events, filter trade missions, and use a month calendar view.</li>
+    <li><strong>FR-PUB-06 Pressroom.</strong> Visitors shall browse news, newsletters and U.S. news content.</li>
+    <li><strong>FR-PUB-07 Resources &amp; Contact.</strong> Visitors shall access resource links and submit contact messages.</li>
+    <li><strong>FR-PUB-08 Forms &amp; email.</strong> Contact, membership and newsletter forms shall notify <em>ed@amchamcam.org</em> (configurable) via SMTP and send visitor auto-replies. Forms shall include basic anti-spam controls (rate limit and honeypot).</li>
+    <li><strong>FR-PUB-09 Member login entry.</strong> The site header shall provide a distinct Member login link to the portal (not duplicated under Membership submenu).</li>
+    <li><strong>FR-PUB-10 Search &amp; discoverability.</strong> Visitors shall be able to search key content (news, events, members). The site shall expose sitemap/robots for search engines.</li>
+  </ol>
+
+  <h3>5.2 Member portal</h3>
+  <ol>
+    <li><strong>FR-POR-01 Separate auth.</strong> Member authentication shall use a dedicated <code>member-accounts</code> collection, separate from CMS admin users.</li>
+    <li><strong>FR-POR-02 Login / logout.</strong> Members shall sign in with email/password, show/hide password, and log out with reliable cookie clearing.</li>
+    <li><strong>FR-POR-03 Password recovery.</strong> Members shall request a time-limited reset link by email and set a new password.</li>
+    <li><strong>FR-POR-04 Dashboard.</strong> After login, members shall see company summary, membership status, start/expiry dates, quick links and upcoming events.</li>
+    <li><strong>FR-POR-05 Profile.</strong> Members shall update contact name/phone and public company website/description.</li>
+    <li><strong>FR-POR-06 Members directory.</strong> Signed-in members shall browse searchable member profiles with category/sector filters and status badges.</li>
+    <li><strong>FR-POR-07 Event calendar.</strong> Signed-in members shall view an in-portal month calendar of upcoming and recent events.</li>
+    <li><strong>FR-POR-08 Membership renewal.</strong> Members shall renew from the portal, choosing Credit/Debit card or Mobile Money (MoMo). Until the gateway is live, the system shall record an <em>awaiting_payment</em> renewal request.</li>
+  </ol>
+
+  <h3>5.3 Content management (admin)</h3>
+  <ol>
+    <li><strong>FR-ADM-01 Staff login.</strong> Only CMS users (<code>users</code>) shall access <code>/admin</code>.</li>
+    <li><strong>FR-ADM-02 Role-based access.</strong> Roles shall include Super Admin, Editor and Contributor with appropriate create/update/delete rights.</li>
+    <li><strong>FR-ADM-03 Task dashboard.</strong> Admin home shall present inbox, quick actions and friendly browse groups for non-technical staff.</li>
+    <li><strong>FR-ADM-04 Content collections.</strong> Staff shall manage homepage banners/ticker, news, events, newsletters, gallery, U.S. news, members, leadership, committees, pages, media and settings.</li>
+    <li><strong>FR-ADM-05 Member accounts.</strong> Staff shall create portal logins, link them to member companies, and set account status (Active / Invited / Disabled).</li>
+    <li><strong>FR-ADM-06 Membership dates &amp; renewals.</strong> Staff shall set membership start/expiry and review portal renewal requests.</li>
+    <li><strong>FR-ADM-07 Submissions inbox.</strong> Staff shall review contact, membership and newsletter submissions with status workflow.</li>
+  </ol>
+
+  <h3>5.4 Integrations</h3>
+  <ol>
+    <li><strong>FR-INT-01 Email.</strong> Outbound mail shall prefer Hostinger SMTP (From alias such as admin@amchamcam.org) with Resend as optional fallback.</li>
+    <li><strong>FR-INT-02 Media.</strong> Uploaded media shall be stored in configured cloud storage (Supabase) for production.</li>
+    <li><strong>FR-INT-03 Payments (future).</strong> Renewal flow shall be ready to attach a payment gateway for card and MoMo without redesigning the member journey.</li>
+  </ol>
+
+  <h2>6. Non-functional requirements</h2>
+  <table>
+    <tr><th>ID</th><th>Requirement</th></tr>
+    <tr><td>NFR-01</td><td><strong>Platform:</strong> Next.js 15 App Router + Payload CMS 3 + next-intl.</td></tr>
+    <tr><td>NFR-02</td><td><strong>Hosting:</strong> Vercel (frontend/app); DNS/email on Hostinger; Postgres (Supabase) in production.</td></tr>
+    <tr><td>NFR-03</td><td><strong>Security:</strong> HTTP-only auth cookies; member vs admin auth separation; no CMS access for members.</td></tr>
+    <tr><td>NFR-04</td><td><strong>Localization:</strong> EN/FR with fallback; localized content fields where configured.</td></tr>
+    <tr><td>NFR-05</td><td><strong>Usability:</strong> Mobile-responsive public site and portal; password visibility toggles; staff-friendly admin labels/help.</td></tr>
+    <tr><td>NFR-06</td><td><strong>Reliability:</strong> Form email failures shall be logged without blocking visitor UX where designed to degrade gracefully.</td></tr>
+    <tr><td>NFR-07</td><td><strong>Performance:</strong> Cached queries for common listings; optimized images via CMS sizes.</td></tr>
+    <tr><td>NFR-08</td><td><strong>Accessibility:</strong> Semantic landmarks, alt text on media, visible focus on interactive controls where implemented.</td></tr>
+  </table>
+
+  <h2>7. System architecture (logical)</h2>
+  <ol>
+    <li>Browser clients access locale-prefixed routes (<code>/en/…</code>, <code>/fr/…</code>).</li>
+    <li>Next.js serves public pages and portal UI; Payload provides REST/admin APIs and auth.</li>
+    <li>Postgres stores CMS content and auth collections; media files live in cloud object storage.</li>
+    <li>SMTP delivers transactional mail for forms and password reset.</li>
+  </ol>
+
+  <h2>8. Data entities (principal)</h2>
+  <table>
+    <tr><th>Entity</th><th>Purpose</th></tr>
+    <tr><td>users</td><td>CMS staff accounts and roles</td></tr>
+    <tr><td>member-accounts</td><td>Portal login accounts linked to a member company</td></tr>
+    <tr><td>members</td><td>Member companies (directory, status, start/expiry)</td></tr>
+    <tr><td>membership-renewals</td><td>Portal renewal/payment intents (card / MoMo)</td></tr>
+    <tr><td>events, news, newsletters, us-news, gallery-albums</td><td>Public content</td></tr>
+    <tr><td>board-members, committees</td><td>Leadership and working groups</td></tr>
+    <tr><td>hero-slides, ticker-items, pages, settings, media</td><td>Homepage, static pages, configuration, files</td></tr>
+    <tr><td>submissions</td><td>Website form inbox</td></tr>
+  </table>
+
+  <h2>9. Assumptions &amp; constraints</h2>
+  <ul>
+    <li>Staff create portal accounts; public self-registration is not enabled.</li>
+    <li>Payment gateway credentials are not yet connected; renewal currently records intent only.</li>
+    <li>Membership dues amounts may be confirmed by the secretariat (dues-on-request model).</li>
+    <li>Production DNS and mailbox configuration remain under Hostinger administration.</li>
+  </ul>
+
+  <h2>10. Acceptance criteria (summary)</h2>
+  <ul>
+    <li>Public EN/FR site loads core pages and forms deliver email to the configured inbox.</li>
+    <li>Members can log in, reset password, view status/dates, browse directory/calendar, and submit a renewal with card or MoMo selected.</li>
+    <li>Staff can manage content and member accounts from <code>/admin</code> without developer intervention for day-to-day publishing.</li>
+    <li>Members cannot access the CMS; admin logout and portal logout clear sessions reliably.</li>
+  </ul>
+
+  <h2>11. Future enhancements (out of current delivery / staged)</h2>
+  <ul>
+    <li>Live payment gateway checkout for card and MoMo, updating membership dates on successful payment.</li>
+    <li>Optional per-member public profile detail pages and richer member contact fields.</li>
+    <li>Automated renewal reminders by email before expiry.</li>
+  </ul>
+
+  <div class="note">
+    <strong>End of SRD.</strong> For a full inventory of modules and features as implemented, see the companion document
+    <em>AmCham Cameroon — Platform Modules &amp; Features Catalogue</em>.
+  </div>
+
+  <div class="page-foot">
+    <span>AmCham Cameroon · System Requirements Document v1.0</span>
+    <span>16 November 2026</span>
+  </div>
+</body>
+</html>

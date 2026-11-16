@@ -18,6 +18,7 @@ import { Events } from "@/collections/Events";
 import { Newsletters } from "@/collections/Newsletters";
 import { Members } from "@/collections/Members";
 import { MemberAccounts } from "@/collections/MemberAccounts";
+import { MembershipRenewals } from "@/collections/MembershipRenewals";
 import { BoardMembers } from "@/collections/BoardMembers";
 import { Committees } from "@/collections/Committees";
 import { Pages } from "@/collections/Pages";
@@ -147,6 +148,7 @@ export default buildConfig({
     Events,
     Members,
     MemberAccounts,
+    MembershipRenewals,
     BoardMembers,
     Committees,
     // Site

@@ -75,6 +75,7 @@ export interface Config {
     newsletters: Newsletter;
     members: Member;
     'member-accounts': MemberAccount;
+    'membership-renewals': MembershipRenewal;
     'board-members': BoardMember;
     committees: Committee;
     pages: Page;
@@ -97,6 +98,7 @@ export interface Config {
     newsletters: NewslettersSelect<false> | NewslettersSelect<true>;
     members: MembersSelect<false> | MembersSelect<true>;
     'member-accounts': MemberAccountsSelect<false> | MemberAccountsSelect<true>;
+    'membership-renewals': MembershipRenewalsSelect<false> | MembershipRenewalsSelect<true>;
     'board-members': BoardMembersSelect<false> | BoardMembersSelect<true>;
     committees: CommitteesSelect<false> | CommitteesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
@@ -392,10 +394,38 @@ export interface Member {
    */
   membershipStatus?: ('active' | 'pending' | 'lapsed') | null;
   /**
+   * Start of the current membership period (shown in the portal).
+   */
+  membershipStartsAt?: string | null;
+  /**
+   * End of the current membership period. Members can renew from the portal.
+   */
+  membershipExpiresAt?: string | null;
+  /**
    * Show in the homepage logo wall.
    */
   featured?: boolean | null;
   order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Renewal requests from the member portal.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "membership-renewals".
+ */
+export interface MembershipRenewal {
+  id: number;
+  member: number | Member;
+  memberAccount?: (number | null) | MemberAccount;
+  paymentMethod: 'card' | 'momo';
+  status: 'awaiting_payment' | 'paid' | 'failed' | 'cancelled';
+  amount?: number | null;
+  currency?: string | null;
+  periodYears?: number | null;
+  gatewayRef?: string | null;
+  notes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -858,8 +888,28 @@ export interface MembersSelect<T extends boolean = true> {
   sector?: T;
   website?: T;
   description?: T;
+  membershipStatus?: T;
+  membershipStartsAt?: T;
+  membershipExpiresAt?: T;
   featured?: T;
   order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "membership-renewals_select".
+ */
+export interface MembershipRenewalsSelect<T extends boolean = true> {
+  member?: T;
+  memberAccount?: T;
+  paymentMethod?: T;
+  status?: T;
+  amount?: T;
+  currency?: T;
+  periodYears?: T;
+  gatewayRef?: T;
+  notes?: T;
   updatedAt?: T;
   createdAt?: T;
 }
