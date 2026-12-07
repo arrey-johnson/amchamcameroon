@@ -40,11 +40,11 @@ const FALLBACK_AUTOREPLY: Record<
   contact: {
     en: {
       subject: "We received your message — AmCham Cameroon",
-      body: "Dear {{name}},\n\nThank you for contacting AmCham Cameroon. This is an automated confirmation that we have received your inquiry.\n\nA member of our team will respond within 1–2 business days.\n\nThis mailbox is not monitored for replies. For urgent matters, email ed@amchamcam.org or call +237 677 71 37 05.\n\nBest regards,\nAmCham Cameroon",
+      body: "Dear {{name}},\n\nThank you for contacting AmCham Cameroon. This is an automated confirmation that we have received your inquiry.\n\nA member of our team will respond within 1–2 business days.\n\nThis mailbox is not monitored for replies. For urgent matters, email ed@amchamcam.org or call +237 677713705.\n\nBest regards,\nAmCham Cameroon",
     },
     fr: {
       subject: "Nous avons bien reçu votre message — AmCham Cameroun",
-      body: "Cher/Chère {{name}},\n\nMerci d'avoir contacté AmCham Cameroun. Ceci est une confirmation automatique : nous avons bien reçu votre demande.\n\nUn membre de notre équipe vous répondra sous 1 à 2 jours ouvrés.\n\nCette adresse n'est pas suivie pour les réponses. Pour une urgence, écrivez à ed@amchamcam.org ou appelez le +237 677 71 37 05.\n\nCordialement,\nAmCham Cameroun",
+      body: "Cher/Chère {{name}},\n\nMerci d'avoir contacté AmCham Cameroun. Ceci est une confirmation automatique : nous avons bien reçu votre demande.\n\nUn membre de notre équipe vous répondra sous 1 à 2 jours ouvrés.\n\nCette adresse n'est pas suivie pour les réponses. Pour une urgence, écrivez à ed@amchamcam.org ou appelez le +237 677713705.\n\nCordialement,\nAmCham Cameroun",
     },
   },
   membership: {

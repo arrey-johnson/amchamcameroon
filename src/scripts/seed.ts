@@ -102,10 +102,8 @@ async function seed() {
         "Suite A3, 5th Floor, Mabou Building (next to MTN),\nRue Toyota, Bonapriso, Douala, Cameroon",
       emails: [{ email: "ed@amchamcam.org" }, { email: "etienne@amchamcam.org" }],
       phones: [
-        { phone: "+237 242 08 05 43" },
-        { phone: "+237 677 71 37 05" },
-        { phone: "+237 697 47 47 47" },
-        { phone: "+237 679 50 34 34" },
+        { phone: "+237 677713705" },
+        { phone: "+237 653332269" },
       ],
       mapEmbedUrl:
         "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d994.95!2d9.7015056!3d4.0228613!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x106113b9042b06cd%3A0x8489ac2bc594bbf8!2sAmCham%20Cameroon%20(American%20Chamber%20of%20Commerce%20in%20Cameroon)!5e0!3m2!1sen!2scm!4v1720000000000!5m2!1sen!2scm",
@@ -121,7 +119,7 @@ async function seed() {
       autoReplyEnabled: true,
       autoReplySubject: "We received your message — AmCham Cameroon",
       autoReplyBody:
-        "Dear {{name}},\n\nThank you for contacting AmCham Cameroon. This is an automated confirmation that we have received your inquiry.\n\nA member of our team will respond within 1–2 business days.\n\nThis mailbox is not monitored for replies. For urgent matters, email ed@amchamcam.org or call +237 677 71 37 05.\n\nBest regards,\nAmCham Cameroon",
+        "Dear {{name}},\n\nThank you for contacting AmCham Cameroon. This is an automated confirmation that we have received your inquiry.\n\nA member of our team will respond within 1–2 business days.\n\nThis mailbox is not monitored for replies. For urgent matters, email ed@amchamcam.org or call +237 677713705.\n\nBest regards,\nAmCham Cameroon",
       usNewsMode: "curated",
       stats: [
         { value: "1994", label: "Founded" },
@@ -143,7 +141,7 @@ async function seed() {
       whatsappMessage: "Bonjour AmCham Cameroun, je souhaite avoir plus d'informations.",
       autoReplySubject: "Nous avons bien reçu votre message — AmCham Cameroun",
       autoReplyBody:
-        "Cher/Chère {{name}},\n\nMerci d'avoir contacté AmCham Cameroun. Ceci est une confirmation automatique : nous avons bien reçu votre demande.\n\nUn membre de notre équipe vous répondra sous 1 à 2 jours ouvrés.\n\nCette adresse n'est pas suivie pour les réponses. Pour une urgence, écrivez à ed@amchamcam.org ou appelez le +237 677 71 37 05.\n\nCordialement,\nAmCham Cameroun",
+        "Cher/Chère {{name}},\n\nMerci d'avoir contacté AmCham Cameroun. Ceci est une confirmation automatique : nous avons bien reçu votre demande.\n\nUn membre de notre équipe vous répondra sous 1 à 2 jours ouvrés.\n\nCette adresse n'est pas suivie pour les réponses. Pour une urgence, écrivez à ed@amchamcam.org ou appelez le +237 677713705.\n\nCordialement,\nAmCham Cameroun",
       stats: [
         { value: "1994", label: "Fondée en" },
         { value: "~100", label: "Entreprises membres" },
