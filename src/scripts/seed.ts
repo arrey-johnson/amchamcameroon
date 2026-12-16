@@ -5,6 +5,7 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import { makeAvatar, makeLogo, makePlaceholder } from "./placeholder";
 import { lex } from "./lexical";
+import { applyContentUpdate } from "@/lib/contentUpdate";
 
 type Payload = Awaited<ReturnType<typeof getPayload>>;
 
@@ -930,6 +931,7 @@ async function seed() {
   });
   payload.logger.info("📸 Gallery seeded");
 
+  await applyContentUpdate(payload);
   payload.logger.info("✅ Seed complete!");
 }
 

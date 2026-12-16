@@ -10,7 +10,8 @@ export const Newsletters: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "issueNumber", "date"],
     description:
-      "Past newsletter issues visitors can download. Upload the PDF and an optional cover image.",
+      "Past newsletter issues visitors can download. Upload the PDF and an optional cover image. Cover size about 900×1200.",
+    components: { edit: { beforeDocumentControls: ["@/components/admin/CopyFrenchFromEnglish"] } },
   },
   access: {
     read: anyone,

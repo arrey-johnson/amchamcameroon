@@ -15,6 +15,7 @@ export async function Footer({ settings }: { settings: Setting }) {
     { label: tNav("events"), href: "/events" },
     { label: tNav("news"), href: "/news" },
     { label: tNav("newsletters"), href: "/newsletters" },
+    { label: tNav("gallery"), href: "/gallery" },
     { label: tNav("resources"), href: "/resources" },
     { label: tNav("contact"), href: "/contact" },
   ];
@@ -33,7 +34,9 @@ export async function Footer({ settings }: { settings: Setting }) {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <BrandLogo variant="white" className="h-14" />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">{t("tagline")}</p>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
+            {settings.footerTagline || t("tagline")}
+          </p>
           <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-white/55">
             {t("affiliate")}
           </p>
@@ -116,9 +119,13 @@ export async function Footer({ settings }: { settings: Setting }) {
           <p>
             © {new Date().getFullYear()} American Chamber of Commerce in Cameroon. {t("rights")}
           </p>
-          <p className="flex items-center gap-1.5">
-            <span className="text-red" aria-hidden>★</span>
-            Douala · Cameroon
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/privacy" className="hover:text-white">{t("privacy")}</Link>
+            <Link href="/terms" className="hover:text-white">{t("terms")}</Link>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="text-red" aria-hidden>★</span>
+              Douala · Cameroon
+            </span>
           </p>
         </div>
       </div>

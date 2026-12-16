@@ -19,4 +19,6 @@ export const SITE_PATHS = [
   "/us-news",
   "/resources",
   "/contact",
+  "/privacy",
+  "/terms",
 ] as const;

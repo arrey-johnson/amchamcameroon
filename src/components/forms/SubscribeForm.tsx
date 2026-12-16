@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { subscribeNewsletter, type FormState } from "@/app/actions";
+import { Link } from "@/i18n/navigation";
 
 const initial: FormState = { status: "idle" };
 
@@ -21,6 +22,7 @@ export function SubscribeForm({ dark = false }: { dark?: boolean }) {
   }
 
   return (
+    <div>
     <form action={action} className="flex w-full max-w-md gap-2">
       <input type="hidden" name="locale" value={locale} />
       {/* Honeypot */}
@@ -60,5 +62,11 @@ export function SubscribeForm({ dark = false }: { dark?: boolean }) {
         </p>
       )}
     </form>
+    <p className={`mt-2 text-[11px] leading-relaxed ${dark ? "text-white/60" : "text-ink-soft"}`}>
+      <Link href="/privacy" className="underline">{tForms("privacy")}</Link>
+      {" · "}
+      <Link href="/terms" className="underline">{tForms("terms")}</Link>
+    </p>
+    </div>
   );
 }

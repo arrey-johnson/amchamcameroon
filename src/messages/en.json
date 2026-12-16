@@ -99,7 +99,9 @@
     "emailPlaceholder": "Your email address",
     "subscribe": "Subscribe",
     "rights": "All rights reserved.",
-    "affiliate": "An affiliate of the U.S. Chamber of Commerce"
+    "affiliate": "An affiliate of the U.S. Chamber of Commerce",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use"
   },
   "forms": {
     "name": "Full name",
@@ -127,7 +129,22 @@
     "back": "Back",
     "companyInfo": "Company information",
     "contactInfo": "Contact person",
-    "membershipDetails": "Membership details"
+    "membershipDetails": "Membership details",
+    "documents": "Company documents",
+    "tradeRegister": "Registre de Commerce",
+    "taxDocument": "Tax declaration",
+    "otherDocuments": "Other supporting documents",
+    "fileHint": "PDF, JPG, or PNG. 10 MB maximum per file.",
+    "fileTooLarge": "Each file must be 10 MB or smaller.",
+    "fileType": "Only PDF, JPG, and PNG files are accepted.",
+    "removeFile": "Remove",
+    "downloadForm": "Download the application form (PDF)",
+    "downloadFormHint": "Fill it in and email it, with your Registre de Commerce and tax declaration, to ed@amchamcam.org.",
+    "legalBefore": "By submitting this form you agree to our",
+    "legalAnd": "and",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "committeeJoinSuccess": "Your request to join this committee has been received."
   },
   "events": {
     "title": "Events",
@@ -146,6 +163,8 @@
     "pricing": "Pricing",
     "interested": "Interested? Contact us",
     "gallery": "Event gallery",
+    "album": "Photo album",
+    "recap": "Event recap",
     "latestNews": "Latest News",
     "viewAllNews": "View all news",
     "categories": {
@@ -262,7 +281,9 @@
     "intro": "Member-driven working groups that shape our advocacy and programs. ",
     "chair": "Chair",
     "focusAreas": "Focus areas",
-    "joinCommittee": "Join this committee"
+    "joinCommittee": "Join this committee",
+    "coChair": "Co-chair",
+    "members": "Member companies"
   },
   "resources": {
     "title": "Resources & Links",

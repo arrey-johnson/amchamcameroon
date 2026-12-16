@@ -9,6 +9,10 @@ export const HeroSlides: CollectionConfig = {
     group: "Homepage",
     useAsTitle: "title",
     defaultColumns: ["title", "order", "active"],
+    components: {
+      beforeListTable: ["@/components/admin/HeroCountWarning"],
+      edit: { beforeDocumentControls: ["@/components/admin/CopyFrenchFromEnglish"] },
+    },
     description:
       "Large photos and headlines at the top of the homepage. Lower Order numbers appear first. Turn Active off to hide a banner without deleting it.",
   },

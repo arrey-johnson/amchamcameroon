@@ -16,7 +16,7 @@ export type MemberData = {
   membershipStatus?: string | null;
 };
 
-const CATEGORY_ORDER = ["patron", "sponsor", "corporate", "sme", "individual"] as const;
+const CATEGORY_ORDER = ["patron", "sponsor"] as const;
 
 export function DirectoryExplorer({
   members,
@@ -118,9 +118,11 @@ export function DirectoryExplorer({
                   )}
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className="rounded-full bg-navy/5 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide text-navy">
-                    {t(`cats.${m.category}.name`)}
-                  </span>
+                  {(m.category === "patron" || m.category === "sponsor") && (
+                    <span className="rounded-full bg-navy/5 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide text-navy">
+                      {t(`cats.${m.category}.name`)}
+                    </span>
+                  )}
                   {showStatus && m.membershipStatus && (
                     <span
                       className={`rounded-full px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide ${

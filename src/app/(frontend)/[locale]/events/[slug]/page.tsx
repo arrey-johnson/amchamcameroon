@@ -33,6 +33,8 @@ export default async function EventPage({ params }: Props) {
   const tCommon = await getTranslations({ locale, namespace: "common" });
   const cover = mediaUrl(event.coverImage, "hero");
   const isPast = new Date(event.startAt) < new Date();
+  const album = event.galleryAlbum && typeof event.galleryAlbum === "object" ? event.galleryAlbum : null;
+  const recap = event.recapNews && typeof event.recapNews === "object" ? event.recapNews : null;
 
   return (
     <>
@@ -84,6 +86,20 @@ export default async function EventPage({ params }: Props) {
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <RichText data={event.description} />
+          {(album || recap) && (
+            <div className="mt-8 flex flex-col gap-3">
+              {album && (
+                <Link href="/gallery" className="text-sm font-bold text-navy hover:text-red">
+                  {t("album")}: {album.title}
+                </Link>
+              )}
+              {recap?.slug && (
+                <Link href={`/news/${recap.slug}`} className="text-sm font-bold text-navy hover:text-red">
+                  {t("recap")}: {recap.title}
+                </Link>
+              )}
+            </div>
+          )}
 
           {/* Past-event gallery */}
           {isPast && (event.gallery?.length ?? 0) > 0 && (

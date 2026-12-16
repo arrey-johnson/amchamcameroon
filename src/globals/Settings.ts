@@ -32,6 +32,13 @@ export const Settings: GlobalConfig = {
               label: "Office address",
             },
             {
+              name: "footerTagline",
+              type: "textarea",
+              localized: true,
+              label: "Footer tagline",
+              admin: { description: "Sentence under the logo in the footer." },
+            },
+            {
               name: "emails",
               type: "array",
               label: "Public email addresses",
@@ -169,6 +176,56 @@ export const Settings: GlobalConfig = {
               type: "text",
               label: "Feed address",
               admin: { description: "Only needed if you choose Automatic feed above." },
+            },
+          ],
+        },
+        {
+          label: "Homepage hero video",
+          description: "Optional YouTube video behind the homepage banner. Slides are used when this is off.",
+          fields: [
+            {
+              name: "youtubeHeroEnabled",
+              type: "checkbox",
+              label: "Play a YouTube video in the hero",
+              defaultValue: false,
+            },
+            {
+              name: "youtubeHeroUrl",
+              type: "text",
+              label: "YouTube link",
+              validate: (value: unknown) => {
+                if (!value || typeof value !== "string") return true;
+                const ok = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)[\w-]{6,}/.test(value);
+                return ok || "Enter a YouTube link, for example https://www.youtube.com/watch?v=xxxxxxxxxxx";
+              },
+            },
+            {
+              name: "youtubeHeroFallback",
+              type: "upload",
+              relationTo: "media",
+              label: "Fallback image",
+              admin: {
+                description: "Shown on phones, slow connections, and when the visitor prefers reduced motion. 16:9, 1920×1080.",
+              },
+            },
+          ],
+        },
+        {
+          label: "Application forms",
+          description: "Offline membership forms visitors can download. Replace the files here without a developer.",
+          fields: [
+            {
+              name: "applicationFormEn",
+              type: "upload",
+              relationTo: "media",
+              label: "English application form",
+              admin: { description: "PDF or Word. Leave empty to use the generated fillable PDF." },
+            },
+            {
+              name: "applicationFormFr",
+              type: "upload",
+              relationTo: "media",
+              label: "French application form",
             },
           ],
         },

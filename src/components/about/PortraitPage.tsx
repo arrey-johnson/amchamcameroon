@@ -17,7 +17,8 @@ export function PortraitPage({
   placeholderLabel: string;
   footer?: ReactNode;
 }) {
-  const portrait = mediaUrl(page.coverImage, "card") || mediaUrl(page.coverImage, "hero");
+  const portraitSource = page.signatoryPhoto || page.coverImage;
+  const portrait = mediaUrl(portraitSource, "card") || mediaUrl(portraitSource, "hero");
 
   return (
     <>
@@ -29,7 +30,7 @@ export function PortraitPage({
               {portrait ? (
                 <Image
                   src={portrait}
-                  alt={mediaObj(page.coverImage)?.alt || page.title}
+                  alt={mediaObj(portraitSource)?.alt || page.signatoryName || page.title}
                   fill
                   sizes="280px"
                   className="object-cover object-[center_18%]"
@@ -50,6 +51,17 @@ export function PortraitPage({
               <p className="mb-6 text-lg font-medium leading-relaxed text-ink-soft">{page.intro}</p>
             )}
             <RichText data={page.body} />
+            {(page.signatoryName || page.signatoryTitle) && (
+              <p className="mt-8 text-sm font-semibold text-navy">
+                {page.signatoryName}
+                {page.signatoryTitle ? <span className="mt-1 block font-medium text-ink-soft">{page.signatoryTitle}</span> : null}
+                {page.signatoryDate ? (
+                  <span className="mt-1 block font-medium text-ink-soft">
+                    {new Date(page.signatoryDate).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}
+                  </span>
+                ) : null}
+              </p>
+            )}
           </Reveal>
         </div>
       </Section>

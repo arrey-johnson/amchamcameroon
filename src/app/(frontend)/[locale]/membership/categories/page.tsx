@@ -5,20 +5,11 @@ import { Link } from "@/i18n/navigation";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/Reveal";
+import { getMembershipCategories } from "@/lib/queries";
+import { mediaUrl } from "@/lib/utils";
+import type { AppLocale } from "@/lib/payload";
 
 type Props = { params: Promise<{ locale: string }> };
-
-const CATS = ["patron", "sponsor"] as const;
-
-const FEATURES: { key: string; tiers: Record<(typeof CATS)[number], boolean> }[] = [
-  { key: "directoryListing", tiers: { patron: true, sponsor: true } },
-  { key: "eventAccess", tiers: { patron: true, sponsor: true } },
-  { key: "committees", tiers: { patron: true, sponsor: true } },
-  { key: "votingRights", tiers: { patron: true, sponsor: true } },
-  { key: "boardEligibility", tiers: { patron: true, sponsor: true } },
-  { key: "logoHomepage", tiers: { patron: true, sponsor: true } },
-  { key: "sponsorVisibility", tiers: { patron: true, sponsor: false } },
-];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -30,7 +21,9 @@ export default async function CategoriesPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "membership" });
+  const tForms = await getTranslations({ locale, namespace: "forms" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
+  const categories = await getMembershipCategories(locale as AppLocale);
 
   return (
     <>
@@ -38,10 +31,12 @@ export default async function CategoriesPage({ params }: Props) {
 
       <Section>
         <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
-          {CATS.map((cat, i) => {
-            const isPatron = cat === "patron";
+          {categories.map((cat, i) => {
+            const isPatron = cat.slug === "patron" || i === 0;
+            const creed = mediaUrl(cat.creed);
+            const features = (cat.features || []).filter((f) => f.included !== false && f.label);
             return (
-              <Reveal key={cat} delay={i * 80}>
+              <Reveal key={cat.id} delay={i * 80}>
                 <div
                   className={`flex h-full flex-col rounded-2xl border p-8 shadow-sm transition-shadow hover:shadow-lg ${
                     isPatron ? "border-gold/60 bg-navy text-white" : "border-navy/15 bg-white"
@@ -52,54 +47,38 @@ export default async function CategoriesPage({ params }: Props) {
                       ★ Premium
                     </span>
                   )}
-                  <h2 className={`text-2xl font-extrabold ${isPatron ? "text-white" : "text-navy"}`}>
-                    {t(`cats.${cat}.name`)}
-                  </h2>
-                  <p className={`mt-2 text-sm leading-relaxed ${isPatron ? "text-white/75" : "text-ink-soft"}`}>
-                    {t(`cats.${cat}.blurb`)}
-                  </p>
+                  <h2 className={`text-2xl font-extrabold ${isPatron ? "text-white" : "text-navy"}`}>{cat.name}</h2>
+                  {cat.blurb && (
+                    <p className={`mt-2 text-sm leading-relaxed ${isPatron ? "text-white/75" : "text-ink-soft"}`}>
+                      {cat.blurb}
+                    </p>
+                  )}
                   <p className={`mt-4 text-sm font-bold ${isPatron ? "text-gold" : "text-red"}`}>
-                    {t("duesOnRequest")}
+                    {cat.dues || t("duesOnRequest")}
                   </p>
                   <ul className="mt-6 flex-1 space-y-2.5">
-                    {FEATURES.filter((f) => f.tiers[cat]).map((f) => (
-                      <li key={f.key} className="flex items-start gap-2 text-[13px]">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={3}
-                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${isPatron ? "text-gold" : "text-green"}`}
-                          aria-hidden
-                        >
-                          <path d="m5 13 4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                        <span className={isPatron ? "text-white/85" : "text-ink-soft"}>
-                          {t(`catFeatures.${f.key}`)}
-                        </span>
+                    {features.map((f) => (
+                      <li key={f.id || f.label} className="flex items-start gap-2 text-[13px]">
+                        <span className={isPatron ? "text-gold" : "text-green"}>✓</span>
+                        <span className={isPatron ? "text-white/85" : "text-ink-soft"}>{f.label}</span>
                       </li>
                     ))}
                   </ul>
                   <div className="mt-8 flex flex-col gap-3">
-                    <a
-                      href={`/membership/creeds/${cat}-creed.pdf`}
-                      className={`inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-center text-sm font-bold transition-colors ${
-                        isPatron
-                          ? "border-2 border-white/40 text-white hover:bg-white hover:text-navy"
-                          : "border-2 border-navy/20 text-navy hover:border-navy"
-                      }`}
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4" aria-hidden>
-                        <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                      {t("downloadCreed", { category: t(`cats.${cat}.name`) })}
-                    </a>
+                    {creed && (
+                      <a
+                        href={creed}
+                        className={`inline-flex items-center justify-center rounded-md px-4 py-2.5 text-center text-sm font-bold ${
+                          isPatron ? "border-2 border-white/40 text-white" : "border-2 border-navy/20 text-navy"
+                        }`}
+                      >
+                        {t("downloadCreed", { category: cat.name })}
+                      </a>
+                    )}
                     <Link
-                      href={`/membership/apply?category=${cat}`}
-                      className={`rounded-md px-4 py-2.5 text-center text-sm font-bold transition-colors ${
-                        isPatron
-                          ? "bg-red text-white hover:bg-red-dark"
-                          : "bg-navy text-white hover:bg-navy-dark"
+                      href={`/membership/apply?category=${cat.slug}`}
+                      className={`rounded-md px-4 py-2.5 text-center text-sm font-bold ${
+                        isPatron ? "bg-red text-white hover:bg-red-dark" : "bg-navy text-white hover:bg-navy-dark"
                       }`}
                     >
                       {tCommon("becomeMember")}
@@ -110,6 +89,12 @@ export default async function CategoriesPage({ params }: Props) {
             );
           })}
         </div>
+        <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-ink-soft">
+          <a href={`/api/application-form?locale=${locale}`} className="font-bold text-navy underline">
+            {tForms("downloadForm")}
+          </a>
+          . {tForms("downloadFormHint")}
+        </p>
       </Section>
 
       <Section alt>

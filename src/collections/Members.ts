@@ -10,7 +10,8 @@ export const Members: CollectionConfig = {
     useAsTitle: "name",
     defaultColumns: ["name", "category", "membershipStatus", "sector", "featured", "order"],
     description:
-      "Member companies listed in the directory. Turn on Featured to also show their logo on the homepage. Create a Member account (People → Member accounts) so they can use the portal.",
+      "Member companies listed in the directory. Turn on Featured to also show their logo on the homepage. Logo size about 800×400. Lower Order numbers appear first.",
+    components: { edit: { beforeDocumentControls: ["@/components/admin/CopyFrenchFromEnglish"] } },
   },
   access: {
     read: anyone,

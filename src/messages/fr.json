@@ -99,7 +99,9 @@
     "emailPlaceholder": "Votre adresse email",
     "subscribe": "S'abonner",
     "rights": "Tous droits réservés.",
-    "affiliate": "Affiliée à la U.S. Chamber of Commerce"
+    "affiliate": "Affiliée à la U.S. Chamber of Commerce",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation"
   },
   "forms": {
     "name": "Nom complet",
@@ -127,7 +129,22 @@
     "back": "Retour",
     "companyInfo": "Informations sur l'entreprise",
     "contactInfo": "Personne de contact",
-    "membershipDetails": "Détails de l'adhésion"
+    "membershipDetails": "Détails de l'adhésion",
+    "documents": "Documents de l'entreprise",
+    "tradeRegister": "Registre de commerce",
+    "taxDocument": "Déclaration fiscale",
+    "otherDocuments": "Autres pièces justificatives",
+    "fileHint": "PDF, JPG ou PNG. 10 Mo maximum par fichier.",
+    "fileTooLarge": "Chaque fichier doit faire 10 Mo ou moins.",
+    "fileType": "Seuls les fichiers PDF, JPG et PNG sont acceptés.",
+    "removeFile": "Retirer",
+    "downloadForm": "Télécharger le formulaire d'adhésion (PDF)",
+    "downloadFormHint": "Remplissez-le et envoyez-le, avec votre registre de commerce et votre déclaration fiscale, à ed@amchamcam.org.",
+    "legalBefore": "En envoyant ce formulaire, vous acceptez notre",
+    "legalAnd": "et nos",
+    "privacy": "politique de confidentialité",
+    "terms": "conditions d'utilisation",
+    "committeeJoinSuccess": "Votre demande pour rejoindre ce comité a bien été reçue."
   },
   "events": {
     "title": "Événements",
@@ -146,6 +163,8 @@
     "pricing": "Tarifs",
     "interested": "Intéressé ? Contactez-nous",
     "gallery": "Galerie de l'événement",
+    "album": "Album photo",
+    "recap": "Compte rendu",
     "latestNews": "Dernières actualités",
     "viewAllNews": "Voir toutes les actualités",
     "categories": {
@@ -262,7 +281,9 @@
     "intro": "Des groupes de travail animés par les membres qui façonnent notre plaidoyer et nos programmes.",
     "chair": "Président(e)",
     "focusAreas": "Domaines d'action",
-    "joinCommittee": "Rejoindre ce comité"
+    "joinCommittee": "Rejoindre ce comité",
+    "coChair": "Co-président",
+    "members": "Entreprises membres"
   },
   "resources": {
     "title": "Ressources & Liens",

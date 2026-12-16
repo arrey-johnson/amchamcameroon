@@ -19,6 +19,14 @@ const nextConfig: NextConfig = {
       static: 180,
     },
   },
+  async redirects() {
+    return [
+      { source: "/committees/tax-legal", destination: "/committees/tax", permanent: true },
+      { source: "/fr/committees/tax-legal", destination: "/fr/committees/tax", permanent: true },
+      { source: "/committees/oil-gas-energy", destination: "/committees/energy", permanent: true },
+      { source: "/fr/committees/oil-gas-energy", destination: "/fr/committees/energy", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" },

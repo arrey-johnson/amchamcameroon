@@ -7,11 +7,17 @@ import type {
   Committee,
   Event,
   GalleryAlbum,
+  Benefit,
   HeroSlide,
+  List,
   Member,
+  MembershipCategory,
   News,
   Newsletter,
   Page,
+  Pillar,
+  Popup,
+  Resource,
   Setting,
   TickerItem,
   UsNew,
@@ -37,7 +43,13 @@ export const getTickerItems = cache(async (locale: AppLocale): Promise<TickerIte
     const payload = await getPayloadClient();
     const res = await payload.find({
       collection: "ticker-items",
-      where: { active: { equals: true } },
+      where: {
+        and: [
+          { active: { equals: true } },
+          { or: [{ startDate: { exists: false } }, { startDate: { less_than_equal: new Date().toISOString() } }] },
+          { or: [{ endDate: { exists: false } }, { endDate: { greater_than: new Date().toISOString() } }] },
+        ],
+      },
       sort: "order",
       locale,
       limit: 20,
@@ -105,9 +117,14 @@ export async function getLatestNews(
     ["news"],
     async () => {
       const payload = await getPayloadClient();
+      const now = new Date().toISOString();
+      const window = [
+        { or: [{ publishedAt: { exists: false } }, { publishedAt: { less_than_equal: now } }] },
+        { or: [{ hideAfter: { exists: false } }, { hideAfter: { greater_than: now } }] },
+      ];
       const res = await payload.find({
         collection: "news",
-        where: category ? { category: { equals: category } } : {},
+        where: category ? { and: [{ category: { equals: category } }, ...window] } : { and: window },
         sort: "-publishedAt",
         locale,
         limit,
@@ -122,7 +139,13 @@ export async function getNewsWithCover(locale: AppLocale, limit = 60): Promise<N
     const payload = await getPayloadClient();
     const res = await payload.find({
       collection: "news",
-      where: { coverImage: { exists: true } },
+      where: {
+        and: [
+          { coverImage: { exists: true } },
+          { or: [{ publishedAt: { exists: false } }, { publishedAt: { less_than_equal: new Date().toISOString() } }] },
+          { or: [{ hideAfter: { exists: false } }, { hideAfter: { greater_than: new Date().toISOString() } }] },
+        ],
+      },
       sort: "-publishedAt",
       locale,
       limit,
@@ -136,7 +159,17 @@ export async function getUSNews(locale: AppLocale, limit = 4): Promise<UsNew[]> 
     const payload = await getPayloadClient();
     const res = await payload.find({
       collection: "us-news",
-      where: { approved: { equals: true } },
+      where: {
+        and: [
+          { approved: { equals: true } },
+          {
+            or: [
+              { expiresAt: { exists: false } },
+              { expiresAt: { greater_than: new Date().toISOString() } },
+            ],
+          },
+        ],
+      },
       sort: "-publishedAt",
       locale,
       limit,
@@ -197,8 +230,10 @@ export async function getCommittees(locale: AppLocale): Promise<Committee[]> {
     const payload = await getPayloadClient();
     const res = await payload.find({
       collection: "committees",
+      where: { active: { not_equals: false } },
       sort: "order",
       locale,
+      depth: 1,
       limit: 50,
     });
     return res.docs;
@@ -212,6 +247,7 @@ export async function getCommittee(locale: AppLocale, slug: string): Promise<Com
       collection: "committees",
       where: { slug: { equals: slug } },
       locale,
+      depth: 2,
       limit: 1,
     });
     return res.docs[0] ?? null;
@@ -252,6 +288,74 @@ export async function getNewsArticle(locale: AppLocale, slug: string): Promise<N
       collection: "news",
       where: { slug: { equals: slug } },
       locale,
+      depth: 2,
+      limit: 1,
+    });
+    return res.docs[0] ?? null;
+  });
+}
+
+export async function getPillars(locale: AppLocale): Promise<Pillar[]> {
+  return cached(["pillars", locale], ["pillars"], async () => {
+    const payload = await getPayloadClient();
+    const res = await payload.find({ collection: "pillars", sort: "order", locale, limit: 20 });
+    return res.docs;
+  });
+}
+
+export async function getBenefits(locale: AppLocale): Promise<Benefit[]> {
+  return cached(["benefits", locale], ["benefits"], async () => {
+    const payload = await getPayloadClient();
+    const res = await payload.find({ collection: "benefits", sort: "order", locale, limit: 30 });
+    return res.docs;
+  });
+}
+
+export async function getMembershipCategories(locale: AppLocale): Promise<MembershipCategory[]> {
+  return cached(["membership-categories", locale], ["membership-categories"], async () => {
+    const payload = await getPayloadClient();
+    const res = await payload.find({
+      collection: "membership-categories",
+      sort: "order",
+      locale,
+      depth: 1,
+      limit: 20,
+    });
+    return res.docs;
+  });
+}
+
+export async function getResources(locale: AppLocale): Promise<Resource[]> {
+  return cached(["resources", locale], ["resources"], async () => {
+    const payload = await getPayloadClient();
+    const res = await payload.find({ collection: "resources", sort: "order", locale, limit: 50 });
+    return res.docs;
+  });
+}
+
+export async function getLists(locale: AppLocale): Promise<List> {
+  return cached(["lists", locale], ["lists"], async () => {
+    const payload = await getPayloadClient();
+    return payload.findGlobal({ slug: "lists", locale });
+  });
+}
+
+export async function getActivePopup(locale: AppLocale): Promise<Popup | null> {
+  return cached(["popup", locale], ["popups"], async () => {
+    const payload = await getPayloadClient();
+    const now = new Date().toISOString();
+    const res = await payload.find({
+      collection: "popups",
+      where: {
+        and: [
+          { active: { equals: true } },
+          { or: [{ startDate: { exists: false } }, { startDate: { less_than_equal: now } }] },
+          { or: [{ endDate: { exists: false } }, { endDate: { greater_than: now } }] },
+        ],
+      },
+      sort: "-startDate",
+      locale,
+      depth: 1,
       limit: 1,
     });
     return res.docs[0] ?? null;
@@ -307,6 +411,7 @@ export async function getEvent(locale: AppLocale, slug: string): Promise<Event |
       collection: "events",
       where: { slug: { equals: slug } },
       locale,
+      depth: 2,
       limit: 1,
     });
     return res.docs[0] ?? null;

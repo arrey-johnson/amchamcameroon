@@ -9,7 +9,8 @@ export const GalleryAlbums: CollectionConfig = {
     group: "News & media",
     useAsTitle: "title",
     defaultColumns: ["title", "date"],
-    description: "Photo albums from events and chamber activities shown in the Gallery.",
+    description: "Photo albums from events and chamber activities shown in the Gallery. Photos about 1600×1200.",
+    components: { edit: { beforeDocumentControls: ["@/components/admin/CopyFrenchFromEnglish"] } },
   },
   access: {
     read: anyone,

@@ -7,28 +7,22 @@ import { EventCard } from "@/components/cards/EventCard";
 import { Section, SectionHeading } from "@/components/ui/Section";
 import { Reveal } from "@/components/Reveal";
 import { SubscribeForm } from "@/components/forms/SubscribeForm";
+import { FocusIcon } from "@/components/icons/FocusIcon";
 import {
+  getBenefits,
+  getCommittees,
   getFeaturedMembers,
   getHeroSlides,
   getLatestNews,
   getPage,
+  getPillars,
   getSettings,
   getUpcomingEvents,
   getUSNews,
 } from "@/lib/queries";
+import { youtubeId } from "@/lib/youtube";
 import { coverFirst, formatDate, mediaObj, mediaUrl } from "@/lib/utils";
 import type { AppLocale } from "@/lib/payload";
-
-const PILLAR_ICONS = [
-  // Trade & Investment
-  <svg key="trade" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-7 w-7"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" strokeLinecap="round" strokeLinejoin="round" /></svg>,
-  // Policy & Advocacy
-  <svg key="policy" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-7 w-7"><path d="M12 3v18M5 7l7-4 7 4M4 21h16M7 7v6a3 3 0 0 0 6 0V7m-2 6a3 3 0 0 0 6 0V7" strokeLinecap="round" strokeLinejoin="round" /></svg>,
-  // Membership Value
-  <svg key="value" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-7 w-7"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" strokeLinecap="round" strokeLinejoin="round" /></svg>,
-  // Trade Missions
-  <svg key="missions" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-7 w-7"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z" strokeLinecap="round" strokeLinejoin="round" /></svg>,
-];
 
 export default async function HomePage({
   params,
@@ -40,7 +34,7 @@ export default async function HomePage({
   const locale = raw as AppLocale;
 
   const NEWS_TABS = ["press-release", "news", "policy"];
-  const [slides, latestNews, tabNews, events, usNews, members, settings, t, tCommon, whoWeAre] =
+  const [slides, latestNews, tabNews, events, usNews, members, settings, pillars, benefits, committees, t, tCommon, whoWeAre] =
     await Promise.all([
       getHeroSlides(locale),
       getLatestNews(locale, 60),
@@ -49,6 +43,9 @@ export default async function HomePage({
       getUSNews(locale, 4),
       getFeaturedMembers(locale),
       getSettings(locale),
+      getPillars(locale),
+      getBenefits(locale),
+      getCommittees(locale),
       getTranslations({ locale, namespace: "home" }),
       getTranslations({ locale, namespace: "common" }),
       getPage(locale, "who-we-are"),
@@ -68,23 +65,22 @@ export default async function HomePage({
     hasCover,
   );
 
-  const pillars = [
-    { title: t("pillarTradeTitle"), text: t("pillarTradeText"), href: "/membership" },
-    { title: t("pillarPolicyTitle"), text: t("pillarPolicyText"), href: "/committees" },
-    { title: t("pillarValueTitle"), text: t("pillarValueText"), href: "/membership" },
-    { title: t("pillarMissionsTitle"), text: t("pillarMissionsText"), href: "/events?category=trade-mission" },
-  ];
-
-  const benefits = [
-    { title: t("benefitAdvocacyTitle"), text: t("benefitAdvocacyText") },
-    { title: t("benefitNetworkTitle"), text: t("benefitNetworkText") },
-    { title: t("benefitIntelTitle"), text: t("benefitIntelText") },
-  ];
+  const homeBenefits = benefits.filter((b) => b.showOnHomepage);
+  const videoId = settings.youtubeHeroEnabled ? youtubeId(settings.youtubeHeroUrl) : null;
 
   return (
     <>
       {/* 1. Hero banner slider */}
       <HeroSlider
+        video={
+          videoId
+            ? {
+                id: videoId,
+                fallbackUrl: mediaUrl(settings.youtubeHeroFallback, "hero"),
+                fallbackAlt: mediaObj(settings.youtubeHeroFallback)?.alt || "AmCham Cameroon",
+              }
+            : null
+        }
         slides={slides
           .filter((s) => mediaUrl(s.image, "hero"))
           .map((s) => ({
@@ -128,7 +124,7 @@ export default async function HomePage({
                     }`}
                   >
                     <div className={`text-3xl font-extrabold ${onNavy ? "text-white" : "text-navy"}`}>
-                      {stat.value}
+                      {/committee|comit/i.test(stat.label || "") ? String(committees.length) : stat.value}
                     </div>
                     <div className={`mt-1 text-sm font-medium ${onNavy ? "text-white/75" : "text-ink-soft"}`}>
                       {stat.label}
@@ -148,13 +144,13 @@ export default async function HomePage({
         </Reveal>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {pillars.map((pillar, i) => (
-            <Reveal key={pillar.title} delay={i * 90}>
+            <Reveal key={pillar.id} delay={i * 90}>
               <Link
-                href={pillar.href}
+                href={pillar.link || "/about/our-pillars"}
                 className="group block h-full rounded-xl border-t-4 border-red bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
               >
                 <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-navy/5 text-navy transition-colors group-hover:bg-navy group-hover:text-white">
-                  {PILLAR_ICONS[i]}
+                  <FocusIcon name={pillar.icon} />
                 </div>
                 <h3 className="text-lg font-bold text-navy">{pillar.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">{pillar.text}</p>
@@ -268,8 +264,8 @@ export default async function HomePage({
             <SectionHeading title={t("membershipCtaTitle")} subtitle={t("membershipCtaText")} light />
           </Reveal>
           <div className="grid gap-6 md:grid-cols-3">
-            {benefits.map((benefit, i) => (
-              <Reveal key={benefit.title} delay={i * 90}>
+            {homeBenefits.map((benefit, i) => (
+              <Reveal key={benefit.id} delay={i * 90}>
                 <div className="h-full rounded-xl border border-white/10 bg-white/5 p-6">
                   <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-red text-white" aria-hidden>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="h-4 w-4">

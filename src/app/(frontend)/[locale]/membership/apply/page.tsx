@@ -3,6 +3,8 @@ import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHero } from "@/components/PageHero";
 import { MembershipForm } from "@/components/forms/MembershipForm";
+import { getLists, getMembershipCategories } from "@/lib/queries";
+import type { AppLocale } from "@/lib/payload";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -18,6 +20,11 @@ export default async function ApplyPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "membership" });
+  const tForms = await getTranslations({ locale, namespace: "forms" });
+  const [categories, lists] = await Promise.all([
+    getMembershipCategories(locale as AppLocale),
+    getLists(locale as AppLocale).catch(() => null),
+  ]);
 
   return (
     <>
@@ -35,7 +42,24 @@ export default async function ApplyPage({ params }: Props) {
             />
           </div>
           <div>
-            <MembershipForm />
+            <p className="mb-4 text-sm text-ink-soft">
+              <a href={`/api/application-form?locale=${locale}`} className="font-bold text-navy underline">
+                {tForms("downloadForm")}
+              </a>
+              . {tForms("downloadFormHint")}
+            </p>
+            <MembershipForm
+              categories={
+                categories.length
+                  ? categories.map((c) => ({ value: c.slug, label: c.name }))
+                  : [
+                      { value: "patron", label: "Patron" },
+                      { value: "sponsor", label: "Sponsor" },
+                    ]
+              }
+              sectors={(lists?.sectors || []).map((s) => s.name).filter(Boolean)}
+              bands={(lists?.employeeBands || []).map((b) => b.label).filter(Boolean)}
+            />
           </div>
         </div>
       </div>

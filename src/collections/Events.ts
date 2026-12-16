@@ -1,6 +1,8 @@
 import type { CollectionConfig } from "payload";
 import { anyStaff, editors, publishedOrStaff } from "@/access";
+import { contributorsDraftOnly, fillSlug } from "@/hooks/content";
 import { revalidateTags } from "@/hooks/revalidate";
+import { previewUrl } from "@/lib/siteUrl";
 
 export const Events: CollectionConfig = {
   slug: "events",
@@ -11,6 +13,15 @@ export const Events: CollectionConfig = {
     defaultColumns: ["title", "category", "startAt", "venue", "_status"],
     description:
       "Conferences, networking, trainings, and other programs. Save a draft while preparing details, then Publish when the event should appear on the website.",
+    preview: (doc, { locale }) => previewUrl(`/events/${doc?.slug || ""}`, locale),
+    components: {
+      edit: {
+        beforeDocumentControls: [
+          "@/components/admin/CreatePopupFromEvent",
+          "@/components/admin/CopyFrenchFromEnglish",
+        ],
+      },
+    },
   },
   access: {
     read: publishedOrStaff,
@@ -19,6 +30,7 @@ export const Events: CollectionConfig = {
     delete: editors,
   },
   hooks: {
+    beforeChange: [fillSlug, contributorsDraftOnly],
     afterChange: [revalidateTags("events")],
     afterDelete: [revalidateTags("events")],
   },
@@ -57,10 +69,11 @@ export const Events: CollectionConfig = {
           name: "startAt",
           type: "date",
           required: true,
+          defaultValue: () => new Date().toISOString(),
           label: "Starts",
           admin: {
             date: { pickerAppearance: "dayAndTime" },
-            description: "Date and time the event begins.",
+            description: "Date and time the event begins. Defaults to today on a new event.",
           },
         },
         {
@@ -130,6 +143,20 @@ export const Events: CollectionConfig = {
         description:
           "External signup link (e.g. Glue Up). Leave empty if people should contact AmCham instead.",
       },
+    },
+    {
+      name: "galleryAlbum",
+      type: "relationship",
+      relationTo: "gallery-albums",
+      label: "Gallery album",
+      admin: { description: "Optional album linked from this event page." },
+    },
+    {
+      name: "recapNews",
+      type: "relationship",
+      relationTo: "news",
+      label: "Recap article",
+      admin: { description: "Optional news post shown on the event page after the event." },
     },
     {
       name: "gallery",

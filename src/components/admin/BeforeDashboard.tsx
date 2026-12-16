@@ -6,6 +6,7 @@ import config from "@payload-config";
 import ThemeToggle from "./ThemeToggle";
 import AddMemberButton from "./AddMemberButton";
 import LogoutButton from "./LogoutButton";
+import CsvImportPanel from "./CsvImportPanel";
 
 type Coll = Parameters<Awaited<ReturnType<typeof getPayload>>["count"]>[0]["collection"];
 type PL = Awaited<ReturnType<typeof getPayload>>;
@@ -22,12 +23,16 @@ const SUB_LABEL: Record<string, string> = {
   contact: "Contact",
   membership: "Membership",
   subscribe: "Newsletter",
+  committee: "Committee",
 };
 
 const STATUS_LABEL: Record<string, string> = {
   new: "New",
+  "in-progress": "In progress",
   "in-review": "In review",
-  handled: "Done",
+  approved: "Approved",
+  declined: "Declined",
+  handled: "Closed",
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
@@ -79,6 +84,41 @@ export default async function BeforeDashboard() {
       .catch(() => ({ docs: [] as Record<string, unknown>[] })),
   ]);
 
+  const now = new Date().toISOString();
+  const [missingLogo, missingDescription, expiredUsNews, pastOpenEvents, frenchGaps] = await Promise.all([
+    payload
+      .count({ collection: "members", where: { logo: { exists: false } }, overrideAccess: true })
+      .then((r) => r.totalDocs)
+      .catch(() => 0),
+    payload
+      .find({ collection: "members", locale: "en", fallbackLocale: false, limit: 300, depth: 0, overrideAccess: true })
+      .then((r) => r.docs.filter((doc) => !doc.description).length)
+      .catch(() => 0),
+    payload
+      .count({ collection: "us-news", where: { expiresAt: { less_than: now } }, overrideAccess: true })
+      .then((r) => r.totalDocs)
+      .catch(() => 0),
+    payload
+      .count({
+        collection: "events",
+        where: { and: [{ startAt: { less_than: now } }, { registrationUrl: { exists: true } }] },
+        overrideAccess: true,
+      })
+      .then((r) => r.totalDocs)
+      .catch(() => 0),
+    Promise.all(
+      (["news", "events", "pages", "committees"] as const).map(async (collection) => {
+        const field = collection === "committees" ? "name" : "title";
+        const res = await payload
+          .find({ collection, locale: "fr", fallbackLocale: false, limit: 200, depth: 0, overrideAccess: true })
+          .catch(() => ({ docs: [] as Record<string, unknown>[] }));
+        const missing = res.docs.filter((doc) => !String((doc as Record<string, unknown>)[field] || "").trim()).length;
+        return { collection, missing };
+      }),
+    ).catch(() => []),
+  ]);
+  const frenchMissing = frenchGaps.reduce((sum, item) => sum + item.missing, 0);
+
   const tasks = [
     {
       label: "Publish news",
@@ -108,6 +148,16 @@ export default async function BeforeDashboard() {
       href: "/admin/collections/members/create",
     },
     {
+      label: "Add newsletter",
+      hint: "Upload a PDF issue",
+      href: "/admin/collections/newsletters/create",
+    },
+    {
+      label: "Add gallery album",
+      hint: "Event photos",
+      href: "/admin/collections/gallery-albums/create",
+    },
+    {
       label: "Site settings",
       hint: "Contact, socials, email",
       href: "/admin/globals/settings",
@@ -132,6 +182,8 @@ export default async function BeforeDashboard() {
       items: [
         { label: "Banners", count: heroSlides, href: "/admin/collections/hero-slides" },
         { label: "Headlines", count: ticker, href: "/admin/collections/ticker-items" },
+        { label: "Pillars", href: "/admin/collections/pillars" },
+        { label: "Pop-ups", href: "/admin/collections/popups" },
       ],
     },
     {
@@ -148,6 +200,8 @@ export default async function BeforeDashboard() {
       items: [
         { label: "Events", count: events, href: "/admin/collections/events" },
         { label: "Members", count: members, href: "/admin/collections/members" },
+        { label: "Categories", href: "/admin/collections/membership-categories" },
+        { label: "Benefits", href: "/admin/collections/benefits" },
         { label: "Member accounts", href: "/admin/collections/member-accounts" },
         { label: "Membership renewals", href: "/admin/collections/membership-renewals" },
         { label: "Leadership", count: board, href: "/admin/collections/board-members" },
@@ -158,6 +212,8 @@ export default async function BeforeDashboard() {
       group: "Site",
       items: [
         { label: "Pages", count: pages, href: "/admin/collections/pages" },
+        { label: "Resources", href: "/admin/collections/resources" },
+        { label: "Lists", href: "/admin/globals/lists" },
         { label: "Settings", href: "/admin/globals/settings" },
         { label: "Media", href: "/admin/collections/media" },
         { label: "Users", href: "/admin/collections/users" },
@@ -234,9 +290,15 @@ export default async function BeforeDashboard() {
         <section className="amcham-card">
           <div className="amcham-card__head">
             <h3 className="amcham-card__title">Inbox</h3>
-            <a href="/admin/collections/submissions" className="amcham-card__link">
-              View all
-            </a>
+            <span>
+              <a href="/api/staff/inbox.csv" className="amcham-card__link">
+                Export Excel
+              </a>
+              {" · "}
+              <a href="/admin/collections/submissions" className="amcham-card__link">
+                View all
+              </a>
+            </span>
           </div>
           <div className="amcham-inbox">
             {recent.docs.length === 0 ? (
@@ -279,6 +341,36 @@ export default async function BeforeDashboard() {
           </div>
         </section>
       </div>
+
+      <section className="amcham-card" style={{ marginTop: 16 }}>
+        <div className="amcham-card__head">
+          <h3 className="amcham-card__title">Content health</h3>
+        </div>
+        <ul style={{ margin: 0, padding: "0 18px 14px", lineHeight: 1.7 }}>
+          <li>
+            <a href="/admin/collections/members">{missingLogo} members missing a logo</a>
+          </li>
+          <li>
+            <a href="/admin/collections/members">{missingDescription} members missing a description</a>
+          </li>
+          <li>
+            <a href="/admin/collections/news">{frenchMissing} news, events, pages, or committees missing a French title</a>
+          </li>
+          <li>
+            <a href="/admin/collections/events">{pastOpenEvents} past events still have a registration link</a>
+          </li>
+          <li>
+            <a href="/admin/collections/us-news">{expiredUsNews} U.S. news items are past their expiry date</a>
+          </li>
+          {heroSlides < 3 && (
+            <li>
+              <a href="/admin/collections/hero-slides">Fewer than three banners are on the site. Add more active banners.</a>
+            </li>
+          )}
+        </ul>
+      </section>
+
+      <CsvImportPanel />
 
       <section className="amcham-tips">
         <span className="amcham-tips__item">

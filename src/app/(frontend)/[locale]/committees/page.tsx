@@ -41,9 +41,14 @@ export default async function CommitteesPage({ params }: Props) {
                 {committee.summary && (
                   <p className="mt-2 line-clamp-4 text-sm leading-relaxed text-ink-soft">{committee.summary}</p>
                 )}
-                {committee.chair && (
+                {(typeof committee.chairPerson === "object" && committee.chairPerson
+                  ? committee.chairPerson.name
+                  : committee.chair) && (
                   <p className="mt-3 text-[13px] text-ink-soft">
-                    <span className="font-bold text-ink">{t("chair")}:</span> {committee.chair}
+                    <span className="font-bold text-ink">{t("chair")}:</span>{" "}
+                    {typeof committee.chairPerson === "object" && committee.chairPerson
+                      ? committee.chairPerson.name
+                      : committee.chair}
                   </p>
                 )}
                 <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-bold text-red">

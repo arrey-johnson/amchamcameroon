@@ -3,6 +3,8 @@
 import { headers } from "next/headers";
 import { getPayloadClient } from "@/lib/payload";
 import { sendSubmissionEmails } from "@/lib/email";
+import { backupApplicationToDrive } from "@/lib/driveBackup";
+import { signedPrivateUrl, uploadPrivateFile } from "@/lib/privateStorage";
 
 export type FormState = {
   status: "idle" | "success" | "error";
@@ -35,9 +37,39 @@ function str(form: FormData, key: string, max = 2000): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 }
 
+const FILE_TYPES = new Set(["application/pdf", "image/jpeg", "image/png"]);
+const MAX_FILE = 10 * 1024 * 1024;
+const MAX_EMAIL_ATTACHMENTS = 20 * 1024 * 1024;
+
+type UploadedDoc = { name: string; type: string; bytes: Buffer; role: string; path?: string };
+
+function mimeOf(file: File): string {
+  if (FILE_TYPES.has(file.type)) return file.type;
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".pdf")) return "application/pdf";
+  if (name.endsWith(".png")) return "image/png";
+  if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return "image/jpeg";
+  return "";
+}
+
+async function readUpload(entry: FormDataEntryValue | null, role: string): Promise<UploadedDoc | null> {
+  if (!(entry instanceof File) || entry.size === 0) return null;
+  const type = mimeOf(entry);
+  if (!FILE_TYPES.has(type) || entry.size > MAX_FILE) throw new Error("file");
+  return {
+    role,
+    name: entry.name.slice(0, 120),
+    type,
+    bytes: Buffer.from(await entry.arrayBuffer()),
+  };
+}
+
 async function persistAndNotify(args: {
-  type: "contact" | "membership" | "subscribe";
+  type: "contact" | "membership" | "subscribe" | "committee";
   locale: string;
+  driveStatus?: "pending" | "uploaded" | "failed" | "skipped";
+  attachments?: { filename: string; content: Buffer; contentType?: string }[];
+  attachmentNote?: string;
   data: {
     name?: string;
     email: string;
@@ -46,10 +78,10 @@ async function persistAndNotify(args: {
     message?: string;
     meta?: Record<string, unknown>;
   };
-}): Promise<void> {
+}): Promise<number | string> {
   const payload = await getPayloadClient();
 
-  await payload.create({
+  const created = await payload.create({
     collection: "submissions",
     data: {
       type: args.type,
@@ -60,6 +92,7 @@ async function persistAndNotify(args: {
       company: args.data.company,
       message: args.data.message,
       meta: args.data.meta,
+      ...(args.driveStatus ? { driveStatus: args.driveStatus } : {}),
     },
     overrideAccess: true,
   });
@@ -76,10 +109,13 @@ async function persistAndNotify(args: {
       data: args.data,
       locale: args.locale,
       settings,
+      attachments: args.attachments,
+      attachmentNote: args.attachmentNote,
     });
   } catch (err) {
     console.error("[actions] email error:", err);
   }
+  return created.id;
 }
 
 async function guard(form: FormData): Promise<string | null> {
@@ -133,25 +169,117 @@ export async function submitMembership(
     const company = str(form, "company", 200);
     if (!name || !EMAIL_RE.test(email) || !company) return { status: "error" };
 
+    const fileError =
+      locale === "fr"
+        ? "Ajoutez le registre de commerce et la déclaration fiscale (PDF, JPG ou PNG, 10 Mo chacun)."
+        : "Attach the trade register and tax document (PDF, JPG, or PNG, 10 MB each).";
+    let trade: UploadedDoc | null;
+    let tax: UploadedDoc | null;
+    let others: UploadedDoc[];
+    try {
+      trade = await readUpload(form.get("tradeRegister"), "trade-register");
+      tax = await readUpload(form.get("taxDocument"), "tax-document");
+      others = (
+        await Promise.all(form.getAll("otherDocuments").map((entry) => readUpload(entry, "other")))
+      ).filter((file): file is UploadedDoc => Boolean(file));
+    } catch {
+      return { status: "error", message: fileError };
+    }
+    if (!trade || !tax) return { status: "error", message: fileError };
+
+    const files = [trade, tax, ...others];
+    for (const file of files) {
+      file.path = await uploadPrivateFile(file.name, file.bytes, file.type);
+    }
+
+    const category = str(form, "category", 60);
+    const sector = str(form, "sector", 200);
+    const employees = str(form, "employees", 60);
+    const phone = str(form, "phone", 60);
+    const message = str(form, "motivation", 5000);
+    const summary = [
+      `Company: ${company}`,
+      `Contact: ${name}`,
+      `Email: ${email}`,
+      phone ? `Phone: ${phone}` : "",
+      `Category: ${category}`,
+      sector ? `Sector: ${sector}` : "",
+      employees ? `Employees: ${employees}` : "",
+      message ? `Motivation:\n${message}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const driveStatus = await backupApplicationToDrive({
+      company,
+      summary,
+      files: files.map((file) => ({ name: file.name, mime: file.type, bytes: file.bytes })),
+    });
+
+    const total = files.reduce((sum, file) => sum + file.bytes.length, 0);
+    const attachments =
+      total <= MAX_EMAIL_ATTACHMENTS
+        ? files.map((file) => ({ filename: file.name, content: file.bytes, contentType: file.type }))
+        : undefined;
+    let attachmentNote = files.map((file) => `${file.role}: ${file.name}`).join("\n");
+    if (!attachments) {
+      const links = await Promise.all(
+        files.map(async (file) => `${file.name}: ${await signedPrivateUrl(file.path || "")}`),
+      );
+      attachmentNote += `\n\nFiles are larger than 20 MB, so they are linked instead of attached:\n${links.join("\n")}`;
+    }
+
     await persistAndNotify({
       type: "membership",
       locale,
+      driveStatus,
+      attachments,
+      attachmentNote,
       data: {
         name,
         email,
         company,
-        phone: str(form, "phone", 60),
-        message: str(form, "motivation", 5000),
+        phone,
+        message,
         meta: {
-          category: str(form, "category", 60),
-          sector: str(form, "sector", 200),
-          employees: str(form, "employees", 60),
+          category,
+          sector,
+          employees,
+          documents: files.map((file) => file.name).join(", "),
+          files: files.map((file) => ({ role: file.role, name: file.name, path: file.path, type: file.type })),
         },
       },
     });
     return { status: "success" };
   } catch (err) {
     console.error("[actions] membership error:", err);
+    return { status: "error" };
+  }
+}
+
+export async function submitCommitteeJoin(_prev: FormState, form: FormData): Promise<FormState> {
+  try {
+    if (await guard(form)) return { status: "success" };
+    const locale = str(form, "locale") === "fr" ? "fr" : "en";
+    const name = str(form, "name", 200);
+    const email = str(form, "email", 200);
+    const committee = str(form, "committee", 200);
+    if (!name || !EMAIL_RE.test(email) || !committee) return { status: "error" };
+
+    await persistAndNotify({
+      type: "committee",
+      locale,
+      data: {
+        name,
+        email,
+        company: str(form, "company", 200),
+        message: str(form, "message", 5000),
+        meta: { committee, committeeSlug: str(form, "committeeSlug", 120) },
+      },
+    });
+    return { status: "success" };
+  } catch (err) {
+    console.error("[actions] committee error:", err);
     return { status: "error" };
   }
 }

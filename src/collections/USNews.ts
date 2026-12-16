@@ -8,9 +8,10 @@ export const USNews: CollectionConfig = {
   admin: {
     group: "News & media",
     useAsTitle: "title",
-    defaultColumns: ["title", "source", "publishedAt", "approved"],
+    defaultColumns: ["title", "source", "publishedAt", "expiresAt", "approved"],
     description:
-      "Hand-picked U.S. trade and business headlines shown on the homepage. Uncheck Approved to hide an item.",
+      "Hand-picked U.S. trade and business headlines shown on the homepage. Uncheck Approved to hide an item. Paste the article URL. Set Expires so old headlines leave the site.",
+    components: { edit: { beforeDocumentControls: ["@/components/admin/CopyFrenchFromEnglish"] } },
   },
   hooks: {
     afterChange: [revalidateTags("us-news")],
@@ -35,7 +36,18 @@ export const USNews: CollectionConfig = {
         { name: "publishedAt", type: "date", required: true, defaultValue: () => new Date().toISOString() },
       ],
     },
-    { name: "url", type: "text", required: true },
+    {
+      name: "url",
+      type: "text",
+      required: true,
+      admin: { description: "Link to the article itself, not the publisher’s home page." },
+    },
+    {
+      name: "expiresAt",
+      type: "date",
+      label: "Hide after",
+      admin: { description: "Optional. The headline leaves the website after this date." },
+    },
     { name: "summary", type: "textarea", localized: true },
     { name: "approved", type: "checkbox", defaultValue: true, admin: { position: "sidebar" } },
   ],

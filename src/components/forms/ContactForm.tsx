@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitContact, type FormState } from "@/app/actions";
+import { LegalNotice } from "@/components/forms/LegalNotice";
 
 const initial: FormState = { status: "idle" };
 
@@ -61,6 +62,8 @@ export function ContactForm() {
         <span className="mb-1.5 block text-sm font-semibold text-ink">{t("message")} *</span>
         <textarea name="message" required rows={6} className={inputCls} />
       </label>
+
+      <LegalNotice />
 
       {state.status === "error" && (
         <p className="rounded-md bg-red/5 p-3 text-sm font-medium text-red" role="alert">

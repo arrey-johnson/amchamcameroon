@@ -15,6 +15,7 @@ export const BoardMembers: CollectionConfig = {
       "Board of Directors and Executive Office. Use the tabs above the list to switch sections, then edit the right people. Upload or replace portraits under Profile photo.",
     components: {
       beforeListTable: ["@/components/admin/LeadershipSectionTabs"],
+      edit: { beforeDocumentControls: ["@/components/admin/CopyFrenchFromEnglish"] },
     },
   },
   access: {
@@ -49,6 +50,7 @@ export const BoardMembers: CollectionConfig = {
       options: [
         { label: "Board of Directors", value: "board" },
         { label: "Executive Office", value: "executive" },
+        { label: "Committee chair", value: "committee-chair" },
       ],
       admin: {
         description:

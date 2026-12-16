@@ -10,7 +10,8 @@ export const TickerItems: CollectionConfig = {
     useAsTitle: "text",
     defaultColumns: ["text", "order", "active"],
     description:
-      "Short headlines that scroll under the homepage banner. Keep each line brief so it is easy to read.",
+      "Short headlines that scroll under the homepage banner. Keep each line brief so it is easy to read. Show from and Hide after schedule a line without a new deploy.",
+    components: { edit: { beforeDocumentControls: ["@/components/admin/CopyFrenchFromEnglish"] } },
   },
   access: {
     read: activeOrStaff,
@@ -44,6 +45,18 @@ export const TickerItems: CollectionConfig = {
       defaultValue: 0,
       label: "Display order",
       admin: { position: "sidebar", description: "Lower numbers appear first." },
+    },
+    {
+      name: "startDate",
+      type: "date",
+      label: "Show from",
+      admin: { position: "sidebar", description: "Optional. Headline stays hidden until this date." },
+    },
+    {
+      name: "endDate",
+      type: "date",
+      label: "Hide after",
+      admin: { position: "sidebar", description: "Optional. Headline leaves the ticker after this date." },
     },
     {
       name: "active",

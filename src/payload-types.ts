@@ -78,6 +78,11 @@ export interface Config {
     'membership-renewals': MembershipRenewal;
     'board-members': BoardMember;
     committees: Committee;
+    pillars: Pillar;
+    benefits: Benefit;
+    'membership-categories': MembershipCategory;
+    resources: Resource;
+    popups: Popup;
     pages: Page;
     'gallery-albums': GalleryAlbum;
     'us-news': UsNew;
@@ -101,6 +106,11 @@ export interface Config {
     'membership-renewals': MembershipRenewalsSelect<false> | MembershipRenewalsSelect<true>;
     'board-members': BoardMembersSelect<false> | BoardMembersSelect<true>;
     committees: CommitteesSelect<false> | CommitteesSelect<true>;
+    pillars: PillarsSelect<false> | PillarsSelect<true>;
+    benefits: BenefitsSelect<false> | BenefitsSelect<true>;
+    'membership-categories': MembershipCategoriesSelect<false> | MembershipCategoriesSelect<true>;
+    resources: ResourcesSelect<false> | ResourcesSelect<true>;
+    popups: PopupsSelect<false> | PopupsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     'gallery-albums': GalleryAlbumsSelect<false> | GalleryAlbumsSelect<true>;
     'us-news': UsNewsSelect<false> | UsNewsSelect<true>;
@@ -118,9 +128,11 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'fr') | ('en' | 'fr')[];
   globals: {
     settings: Setting;
+    lists: List;
   };
   globalsSelect: {
     settings: SettingsSelect<false> | SettingsSelect<true>;
+    lists: ListsSelect<false> | ListsSelect<true>;
   };
   locale: 'en' | 'fr';
   widgets: {
@@ -261,6 +273,8 @@ export interface TickerItem {
    */
   url?: string | null;
   order?: number | null;
+  startDate?: string | null;
+  endDate?: string | null;
   active?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -293,6 +307,7 @@ export interface News {
   } | null;
   author?: string | null;
   publishedAt: string;
+  hideAfter?: string | null;
   tags?:
     | {
         tag?: string | null;
@@ -340,6 +355,8 @@ export interface Event {
    * External registration link (e.g. Glue Up). Leave empty to use the contact form.
    */
   registrationUrl?: string | null;
+  galleryAlbum?: (number | null) | GalleryAlbum;
+  recapNews?: (number | null) | News;
   /**
    * Photos from the event (shown on past events).
    */
@@ -475,7 +492,7 @@ export interface BoardMember {
   photo?: (number | null) | Media;
   bio?: string | null;
   linkedin?: string | null;
-  group: 'board' | 'executive';
+  group: 'board' | 'executive' | 'committee-chair';
   /**
    * Start of the 2-year term (e.g. 2024 for 2024–2026, or 2027 for 2027–2029).
    */
@@ -498,6 +515,7 @@ export interface Committee {
   id: number;
   name: string;
   slug: string;
+  mission?: string | null;
   summary?: string | null;
   description?: {
     root: {
@@ -524,10 +542,16 @@ export interface Committee {
    * Committee chairperson
    */
   chair?: string | null;
+  chairPerson?: (number | null) | BoardMember;
+  coChair?: (number | null) | BoardMember;
+  members?: (number | Member)[] | null;
+  contactEmail?: string | null;
   coverImage?: (number | null) | Media;
+  active?: boolean | null;
   order?: number | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Static page copy (About, Mission, Benefits…) editable without code.
@@ -559,6 +583,10 @@ export interface Page {
     [k: string]: unknown;
   } | null;
   coverImage?: (number | null) | Media;
+  signatoryName?: string | null;
+  signatoryTitle?: string | null;
+  signatoryPhoto?: (number | null) | Media;
+  signatoryDate?: string | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -601,6 +629,7 @@ export interface UsNew {
   source: string;
   publishedAt: string;
   url: string;
+  expiresAt?: string | null;
   summary?: string | null;
   approved?: boolean | null;
   updatedAt: string;
@@ -614,7 +643,7 @@ export interface UsNew {
  */
 export interface Submission {
   id: number;
-  type: 'contact' | 'membership' | 'subscribe';
+  type: 'contact' | 'membership' | 'subscribe' | 'committee';
   name?: string | null;
   email: string;
   phone?: string | null;
@@ -633,9 +662,142 @@ export interface Submission {
     | boolean
     | null;
   locale?: string | null;
-  status?: ('new' | 'in-review' | 'handled') | null;
+  status?: ('new' | 'in-progress' | 'in-review' | 'approved' | 'declined' | 'handled') | null;
+  assignee?: (number | null) | User;
+  notes?: string | null;
+  driveStatus?: ('pending' | 'uploaded' | 'failed' | 'skipped') | null;
   updatedAt: string;
   createdAt: string;
+}
+export interface Pillar {
+  id: number;
+  title: string;
+  text?: string | null;
+  icon?: ('trade' | 'policy' | 'value' | 'missions') | null;
+  image?: (number | null) | Media;
+  link?: string | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Benefit {
+  id: number;
+  title: string;
+  text?: string | null;
+  icon?: ('advocacy' | 'networking' | 'intelligence' | 'matchmaking' | 'events' | 'promotion' | 'visa' | 'directory') | null;
+  showOnHomepage?: boolean | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface MembershipCategory {
+  id: number;
+  name: string;
+  slug: string;
+  blurb?: string | null;
+  dues?: string | null;
+  features?:
+    | {
+        label: string;
+        included?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  creed?: (number | null) | Media;
+  image?: (number | null) | Media;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Resource {
+  id: number;
+  title: string;
+  description?: string | null;
+  url: string;
+  category?: string | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Popup {
+  id: number;
+  title: string;
+  message?: string | null;
+  image?: (number | null) | Media;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  placement?: ('home' | 'all') | null;
+  frequency?: ('session' | 'day' | 'once') | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface List {
+  id: number;
+  sectors?: { name: string; id?: string | null }[] | null;
+  employeeBands?: { label: string; id?: string | null }[] | null;
+  eventCategories?: { value: string; label: string; id?: string | null }[] | null;
+  newsCategories?: { value: string; label: string; id?: string | null }[] | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+export interface PillarsSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  icon?: T;
+  image?: T;
+  link?: T;
+  order?: T;
+  id?: T;
+}
+export interface BenefitsSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  icon?: T;
+  showOnHomepage?: T;
+  order?: T;
+  id?: T;
+}
+export interface MembershipCategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  blurb?: T;
+  dues?: T;
+  features?: T;
+  creed?: T;
+  image?: T;
+  order?: T;
+  id?: T;
+}
+export interface ResourcesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  url?: T;
+  category?: T;
+  order?: T;
+  id?: T;
+}
+export interface PopupsSelect<T extends boolean = true> {
+  title?: T;
+  message?: T;
+  image?: T;
+  buttonLabel?: T;
+  buttonUrl?: T;
+  startDate?: T;
+  endDate?: T;
+  placement?: T;
+  frequency?: T;
+  active?: T;
+  id?: T;
+}
+export interface ListsSelect<T extends boolean = true> {
+  sectors?: T;
+  employeeBands?: T;
+  eventCategories?: T;
+  newsCategories?: T;
+  id?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1172,6 +1334,12 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Setting {
   id: number;
   address?: string | null;
+  footerTagline?: string | null;
+  youtubeHeroEnabled?: boolean | null;
+  youtubeHeroUrl?: string | null;
+  youtubeHeroFallback?: (number | null) | Media;
+  applicationFormEn?: (number | null) | Media;
+  applicationFormFr?: (number | null) | Media;
   emails?:
     | {
         email: string;

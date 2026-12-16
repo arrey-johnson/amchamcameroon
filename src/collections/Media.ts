@@ -21,7 +21,11 @@ export const Media: CollectionConfig = {
     imageSizes: [
       { name: "thumbnail", width: 480 },
       { name: "card", width: 900 },
-      { name: "hero", width: 1920 },
+      { name: "hero", width: 1920, height: 1080 },
+      { name: "portrait", width: 800, height: 800 },
+      { name: "logo", width: 800, height: 400 },
+      { name: "banner", width: 1920, height: 1080 },
+      { name: "newsletter", width: 900, height: 1200 },
     ],
     adminThumbnail: "thumbnail",
   },

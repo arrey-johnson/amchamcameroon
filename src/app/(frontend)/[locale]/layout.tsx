@@ -6,7 +6,10 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Inter, Libre_Franklin } from "next/font/google";
 import { routing } from "@/i18n/routing";
-import { getSettings, getTickerItems } from "@/lib/queries";
+import { getActivePopup, getSettings, getTickerItems } from "@/lib/queries";
+import { mediaObj, mediaUrl } from "@/lib/utils";
+import { publicSiteUrl } from "@/lib/siteUrl";
+import { SitePopup } from "@/components/layout/SitePopup";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Ticker } from "@/components/layout/Ticker";
@@ -68,9 +71,10 @@ export default async function LocaleLayout({ children, params }: Props) {
   const pathname = (await headers()).get("x-pathname") || "";
   const isPortal = /(?:^|\/)(?:en|fr)\/portal(?:\/|$)/.test(pathname) || pathname.startsWith("/portal");
 
-  const [settings, tickerItems, tCommon] = await Promise.all([
+  const [settings, tickerItems, popup, tCommon] = await Promise.all([
     getSettings(locale as AppLocale),
     isPortal ? Promise.resolve([]) : getTickerItems(locale as AppLocale),
+    isPortal ? Promise.resolve(null) : getActivePopup(locale as AppLocale),
     getTranslations({ locale, namespace: "common" }),
   ]);
 
@@ -79,7 +83,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     "@type": "Organization",
     name: "American Chamber of Commerce in Cameroon",
     alternateName: "AmCham Cameroon",
-    url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    url: publicSiteUrl(),
     foundingDate: "1994",
     description: settings.siteDescription || undefined,
     email: settings.emails?.[0]?.email,
@@ -121,6 +125,24 @@ export default async function LocaleLayout({ children, params }: Props) {
               <Header settings={settings} />
               <main className="flex-1">{children}</main>
               <Footer settings={settings} />
+              <SitePopup
+                isHome={pathname === "/" || pathname === "/en" || pathname === "/fr"}
+                popup={
+                  popup
+                    ? {
+                        id: popup.id,
+                        title: popup.title,
+                        message: popup.message,
+                        imageUrl: mediaUrl(popup.image, "card"),
+                        imageAlt: mediaObj(popup.image)?.alt || popup.title,
+                        buttonLabel: popup.buttonLabel,
+                        buttonUrl: popup.buttonUrl,
+                        placement: popup.placement,
+                        frequency: popup.frequency,
+                      }
+                    : null
+                }
+              />
               <FloatingStack
                 labels={{
                   backToTop: tCommon("backToTop"),

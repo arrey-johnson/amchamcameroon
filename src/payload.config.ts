@@ -26,6 +26,13 @@ import { Submissions } from "@/collections/Submissions";
 import { USNews } from "@/collections/USNews";
 import { GalleryAlbums } from "@/collections/GalleryAlbums";
 import { Settings } from "@/globals/Settings";
+import { Lists } from "@/globals/Lists";
+import { Pillars } from "@/collections/Pillars";
+import { Benefits } from "@/collections/Benefits";
+import { MembershipCategories } from "@/collections/MembershipCategories";
+import { Resources } from "@/collections/Resources";
+import { Popups } from "@/collections/Popups";
+import { publicSiteUrl } from "@/lib/siteUrl";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -139,6 +146,8 @@ export default buildConfig({
     // Homepage
     HeroSlides,
     TickerItems,
+    Pillars,
+    Popups,
     // News & media
     News,
     Newsletters,
@@ -147,16 +156,19 @@ export default buildConfig({
     // People
     Events,
     Members,
+    MembershipCategories,
+    Benefits,
     MemberAccounts,
     MembershipRenewals,
     BoardMembers,
     Committees,
     // Site
     Pages,
+    Resources,
     Media,
     Users,
   ],
-  globals: [Settings],
+  globals: [Settings, Lists],
   localization: {
     locales: [
       { label: "English", code: "en" },
@@ -173,5 +185,5 @@ export default buildConfig({
   db,
   plugins: [...storagePlugins],
   sharp,
-  serverURL: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  serverURL: publicSiteUrl(),
 });

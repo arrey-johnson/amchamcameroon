@@ -4,7 +4,13 @@ import type SMTPTransport from "nodemailer/lib/smtp-transport";
 import { Resend } from "resend";
 import type { Setting } from "@/payload-types";
 
-type SubmissionType = "contact" | "membership" | "subscribe";
+type SubmissionType = "contact" | "membership" | "subscribe" | "committee";
+
+export type MailAttachment = {
+  filename: string;
+  content: Buffer;
+  contentType?: string;
+};
 
 type SubmissionData = {
   name?: string;
@@ -22,6 +28,7 @@ type OutboundMail = {
   subject: string;
   html: string;
   text: string;
+  attachments?: MailAttachment[];
 };
 
 /** Inbox for every website form / application / subscription. */
@@ -57,6 +64,16 @@ const FALLBACK_AUTOREPLY: Record<
       body: "Cher/Chère {{name}},\n\nMerci d'avoir soumis une demande d'adhésion à AmCham Cameroun. Ceci est une confirmation automatique : votre candidature a bien été reçue.\n\nNotre équipe l'examinera et vous contactera pour la suite, généralement sous quelques jours ouvrés.\n\nCette adresse n'est pas suivie pour les réponses. Pour toute question, écrivez à ed@amchamcam.org.\n\nCordialement,\nAmCham Cameroun",
     },
   },
+  committee: {
+    en: {
+      subject: "We received your committee request — AmCham Cameroon",
+      body: "Dear {{name}},\n\nThank you for asking to join an AmCham Cameroon committee. This is an automated confirmation that your request has been received.\n\nA member of our team will follow up.\n\nThis mailbox is not monitored for replies. For questions, email ed@amchamcam.org.\n\nBest regards,\nAmCham Cameroon",
+    },
+    fr: {
+      subject: "Nous avons bien reçu votre demande de comité — AmCham Cameroun",
+      body: "Cher/Chère {{name}},\n\nMerci d'avoir demandé à rejoindre un comité d'AmCham Cameroun. Ceci est une confirmation automatique : votre demande a bien été reçue.\n\nUn membre de notre équipe vous recontactera.\n\nCette adresse n'est pas suivie pour les réponses. Pour toute question, écrivez à ed@amchamcam.org.\n\nCordialement,\nAmCham Cameroun",
+    },
+  },
   subscribe: {
     en: {
       subject: "You are on the AmCham Cameroon mailing list",
@@ -73,6 +90,7 @@ const TYPE_LABELS: Record<SubmissionType, string> = {
   contact: "Contact message",
   membership: "Membership application",
   subscribe: "Newsletter subscription",
+  committee: "Committee request",
 };
 
 function brandWrap(
@@ -194,6 +212,7 @@ async function sendMail(msg: OutboundMail): Promise<void> {
       subject: msg.subject,
       html: msg.html,
       text: msg.text,
+      attachments: msg.attachments,
       // Transactional — suppress vacation / auto-reply loops.
       headers: {
         "Auto-Submitted": "auto-generated",
@@ -214,6 +233,10 @@ async function sendMail(msg: OutboundMail): Promise<void> {
       subject: msg.subject,
       html: msg.html,
       text: msg.text,
+      attachments: msg.attachments?.map((file) => ({
+        filename: file.filename,
+        content: file.content.toString("base64"),
+      })),
     });
     if (error) throw new Error(error.message);
     return;
@@ -233,6 +256,8 @@ export async function sendSubmissionEmails(args: {
   data: SubmissionData;
   locale: string;
   settings: Setting;
+  attachments?: MailAttachment[];
+  attachmentNote?: string;
 }): Promise<void> {
   const { type, data, locale, settings } = args;
   const from = resolveFrom(settings);
@@ -273,7 +298,9 @@ export async function sendSubmissionEmails(args: {
     Message: data.message,
     ...(data.meta
       ? Object.fromEntries(
-          Object.entries(data.meta).map(([k, v]) => [k, String(v ?? "")]),
+          Object.entries(data.meta)
+            .filter(([, v]) => ["string", "number", "boolean"].includes(typeof v))
+            .map(([k, v]) => [k, String(v ?? "")]),
         )
       : {}),
     Language: locale.toUpperCase(),
@@ -308,9 +335,14 @@ export async function sendSubmissionEmails(args: {
       replyTo: data.email,
       subject: adminSubject,
       html: brandWrap(
-        `<h2 style="margin:0 0 16px;color:#232e7d;">New ${TYPE_LABELS[type].toLowerCase()}</h2><table style="font-size:14px;border-collapse:collapse;">${rows}</table>`,
+        `<h2 style="margin:0 0 16px;color:#232e7d;">New ${TYPE_LABELS[type].toLowerCase()}</h2><table style="font-size:14px;border-collapse:collapse;">${rows}</table>${
+          args.attachmentNote
+            ? `<p style="margin-top:16px;font-size:14px;white-space:pre-wrap;">${args.attachmentNote.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`
+            : ""
+        }`,
       ),
-      text: adminText,
+      text: adminText + (args.attachmentNote ? `\n\n${args.attachmentNote}` : ""),
+      attachments: args.attachments,
     }),
   );
 
