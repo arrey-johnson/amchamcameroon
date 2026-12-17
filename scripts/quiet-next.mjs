@@ -4,7 +4,7 @@
  */
 import { spawn } from "node:child_process";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const args = process.argv.slice(2);
 if (args.length === 0) {
@@ -13,6 +13,7 @@ if (args.length === 0) {
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+await import(pathToFileURL(path.join(root, "scripts", "patch-next-font.mjs")).href);
 const nextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");
 
 const NOISE =
